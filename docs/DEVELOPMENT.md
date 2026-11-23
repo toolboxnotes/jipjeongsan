@@ -227,10 +227,12 @@ npm run serve     # http://localhost:8080
 
 ## 9. 部署（未做）
 
-1. `src/site.mjs` 的 `url` 改成正式域名（canonical、sitemap 用）
+**决定（2026-11-18）：用独立域名上线**（如 jipsem.com / jipsem.kr），不放在 toolboxnotes.com 下。理由：品牌和用户群不同；不动产属于 YMYL，主题集中的站更容易获得信任。缺点：从零开始，AdSense 要单独审核 → 内容够了再申请。
+
+1. 查 KIPRIS → 买域名 → `src/site.mjs` 的 `url` 改成正式域名（canonical、sitemap 用）
 2. Cloudflare Pages：连接本仓库，构建命令 `npm run build`，输出目录 `dist`，Node 18+
 3. Google Search Console / Naver 서치어드바이저 提交 `sitemap.xml`
-4. 正式使用“집셈”前查 KIPRIS 商标
+4. AdSense 申请前先补充内容（法律页、使用说明）
 5. AdSense：结果卡下方、说明区之间预留位置（目前没有广告代码）
 
 `dist/` 不进仓库（`.gitignore`），由 Cloudflare 构建。
