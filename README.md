@@ -1,75 +1,75 @@
-# 집셈 (Jipsem) — 韩国不动产金融计算器
+# 집셈 (Jipsem) — 한국 부동산 금융 계산기
 
-普通人 5 秒内能看懂、马上能用的韩国不动产计算器 + 有法律依据的制度介绍页。纯静态网站，所有计算都在浏览器里完成，不需要服务器。
+누구나 5초 안에 이해하고 바로 쓸 수 있는 한국 부동산 계산기와, 근거 법령을 단 제도 안내 페이지입니다. 순수 정적 사이트로, 모든 계산은 브라우저 안에서 이루어지며 서버가 필요 없습니다.
 
-详细的开发说明（架构、计算引擎、组件、新增计算器步骤、规定更新表、变更记录）见 [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md)。
+자세한 개발 설명(구조, 계산 엔진, 컴포넌트, 계산기 추가 방법, 규정 업데이트 표, 변경 기록)은 [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md)를 참고하세요.
 
-## 命令
+## 명령어
 
 ```bash
-npm run build   # 生成 dist/（27 个页面 + sitemap.xml + robots.txt）
-npm run serve   # 本地预览 http://localhost:8080
-npm test        # 计算引擎单元测试（34 个已知案例）
+npm run build   # dist/ 생성 (27개 페이지 + sitemap.xml + robots.txt)
+npm run serve   # 로컬 미리보기 http://localhost:8080
+npm test        # 계산 엔진 단위 테스트 (검증 사례 34개)
 ```
 
-只需要 Node.js 18+，没有任何依赖包。
+Node.js 18 이상만 있으면 되고, 설치할 패키지는 없습니다.
 
-## 页面
+## 페이지
 
-| 计算器 | 路径 |
+| 계산기 | 경로 |
 |---|---|
-| 买房总费用（取得税 + 中介费 + 登记费用：国民住宅债券・法务士・印花税・登记手续费） | `/buy-cost/` |
-| 取得税 | `/acquisition-tax/` |
-| 中介费（복비） | `/brokerage-fee/` |
-| 房贷额度（LTV・压力 DSR・上限） | `/loan-limit/` |
-| 贷款利息 + 提前还款手续费 | `/loan-interest/` |
-| 全租↔月租转换 + 费用比较 | `/rent-conversion/` |
-| 押金安全检查（깡통전세・最优先清偿・租赁申报） | `/deposit-protection/` |
-| 财产税 | `/property-tax/` |
-| 转让所得税（简易） | `/capital-gains-tax/` |
-| 赠与税（关系扣除、婚姻・生育扣除、10 年合算、隔代加成） | `/gift-tax/` |
-| 综合不动产税（扣除财产税（估算）、1 住宅税额扣除） | `/comprehensive-tax/` |
-| 请约加分 | `/cheongyak-score/` |
-| 坪数换算 | `/area/` |
+| 집 살 때 총비용 (취득세 + 중개보수 + 등기비용: 국민주택채권·법무사·인지세·등기 수수료) | `/buy-cost/` |
+| 취득세 | `/acquisition-tax/` |
+| 중개보수 (복비) | `/brokerage-fee/` |
+| 주택담보대출 한도 (LTV·스트레스 DSR·한도 상한) | `/loan-limit/` |
+| 대출이자 + 중도상환수수료 | `/loan-interest/` |
+| 전월세 전환 + 비용 비교 | `/rent-conversion/` |
+| 보증금 안전 체크 (깡통전세·최우선변제·임대차 신고) | `/deposit-protection/` |
+| 재산세 | `/property-tax/` |
+| 양도소득세 (간편) | `/capital-gains-tax/` |
+| 증여세 (관계별 공제, 혼인·출산 공제, 10년 합산, 세대생략 할증) | `/gift-tax/` |
+| 종합부동산세 (재산세 공제 어림, 1주택 세액공제) | `/comprehensive-tax/` |
+| 청약 가점 | `/cheongyak-score/` |
+| 평수 계산 | `/area/` |
 
-法律・制度介绍：`/law/`（2026 年变化、取得税、贷款规制、租赁保护法、租赁申报、规制地区・土地交易许可、中介费、转让税、财产税・综不税、请约加分），每页都有“3줄 요약”和国家法令信息中心条文链接。
+법률·제도 안내: `/law/` (2026년 달라진 제도, 취득세, 대출 규제, 주택임대차보호법, 임대차 신고, 규제지역·토지거래허가, 중개보수, 양도세, 증여세, 재산세·종부세, 청약 가점). 모든 페이지에 "3줄 요약"과 국가법령정보센터 조문 링크가 있습니다.
 
-## 功能
+## 주요 기능
 
-- 所有计算器结果下面都有“📜 계산 근거”：条文链接 + 代入数字的算式
-- “🔗 이 계산 링크 복사”：把输入值放进网址（`?price=…`），打开链接自动恢复
-- 首页顺序按搜索热度（见 `docs/keyword-research.md`）
+- 모든 계산 결과 아래 "📜 계산 근거": 조문 링크 + 숫자를 대입한 계산식
+- "🔗 이 계산 링크 복사": 입력값을 주소(`?price=…`)에 담아 공유, 링크를 열면 자동 복원
+- 홈 화면 순서는 검색량 순 (`docs/keyword-research.md` 참고)
 
-## 结构
+## 구조
 
 ```
-src/site.mjs         站名、域名、计算器和指南列表
-src/layout.mjs       页面框架（head、导航、页脚、SEO）
-src/fields.mjs       输入组件（金额输入、按钮选项、勾选）
-src/pages/calcs.mjs  各计算器的输入项和说明文字
-src/pages/guides.mjs 法律介绍内容
-src/js/lib.js        计算引擎（纯函数，税率表都在这里）
-src/js/ui.js         通用界面功能
-src/js/pages.js      各计算器的结果显示
-src/css/app.css      样式
-build.mjs            生成 dist/
+src/site.mjs         사이트 이름, 도메인, 계산기·안내 페이지 목록
+src/layout.mjs       페이지 틀 (head, 내비게이션, 푸터, SEO)
+src/fields.mjs       입력 컴포넌트 (금액 입력, 버튼 선택, 체크)
+src/pages/calcs.mjs  계산기별 입력 항목과 설명 문구
+src/pages/guides.mjs 법률·제도 안내 내용
+src/js/lib.js        계산 엔진 (순수 함수, 세율표는 모두 여기)
+src/js/ui.js         공통 화면 기능
+src/js/pages.js      계산기별 결과 표시
+src/css/app.css      스타일
+build.mjs            dist/ 생성
 ```
 
-## 上线前要做
+## 공개 전 할 일
 
-1. `src/site.mjs` 的 `url` 改成真实域名（canonical 和 sitemap 用）。
-2. 部署 `dist/` 到 Cloudflare Pages（构建命令 `npm run build`，输出目录 `dist`）。
-3. 正式使用“집셈”前到 KIPRIS（kipris.or.kr）查一次商标。
+1. `src/site.mjs`의 `url`을 실제 도메인으로 변경 (canonical, sitemap에 사용)
+2. Cloudflare Pages에 배포 (빌드 명령 `npm run build`, 출력 폴더 `dist`)
+3. "집셈"을 정식으로 쓰기 전에 KIPRIS(kipris.or.kr)에서 상표 확인
 
-## 需要定期更新的规定（基准日 2026-11-17）
+## 정기적으로 확인할 규정 (기준일 2026-11-17)
 
-| 规定 | 位置 | 何时检查 |
+| 규정 | 위치 | 확인 시기 |
 |---|---|---|
-| 国民住宅债券贴现率（默认 14.3%，每天变） | `calcs.mjs` 的 `disc` 默认值 | 每月 |
-| 韩国银行基准利率（现 3.00%） | `calcs.mjs` 的 `base` 默认值 | 每次金通委（下一次 2026-11-26） |
-| 地方房贷压力利率 0.75%（到 2026-12-31） | `lib.js` `REGIONS` | 2027 年初 |
-| 土地交易许可区域（到 2026-12-31） | `guides.mjs` | 2027 年初 |
-| 1 户 1 住宅财产税公正市场价额比率（2026 年分） | `lib.js` `propertyTax` | 每年 5–6 月 |
-| 2026 税制改编案（综不税扣除额・比率） | `lib.js` `comprehensiveTax`、`guides.mjs` | 国会通过时 |
-| 2026 税制改编案（转让税长期持有扣除） | `guides.mjs` `capital-gains-tax`、`holding-tax` | 国会通过时 |
-| 2026 地方税制改编案（生涯首次减免扩大） | `lib.js` `acquisitionTax` | 国会通过时 |
+| 국민주택채권 할인율 (기본 14.3%, 매일 변동) | `calcs.mjs`의 `disc` 기본값 | 매월 |
+| 한국은행 기준금리 (현재 3.00%) | `calcs.mjs`의 `base` 기본값 | 금통위마다 (다음 2026-11-26) |
+| 지방 주담대 스트레스 금리 0.75% (2026-12-31까지) | `lib.js` `REGIONS` | 2027년 초 |
+| 토지거래허가구역 (2026-12-31까지) | `guides.mjs` | 2027년 초 |
+| 1세대 1주택 재산세 공정시장가액비율 (2026년분) | `lib.js` `propertyTax` | 매년 5~6월 |
+| 2026년 세제개편안 (종부세 공제액·비율) | `lib.js` `comprehensiveTax`, `guides.mjs` | 국회 통과 시 |
+| 2026년 세제개편안 (양도세 장기보유특별공제) | `guides.mjs` `capital-gains-tax`, `holding-tax` | 국회 통과 시 |
+| 2026년 지방세제 개편안 (생애최초 감면 확대) | `lib.js` `acquisitionTax` | 국회 통과 시 |
