@@ -1,0 +1,12 @@
+{
+  "name": "jipsem",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "description": "집셈 — 5초 안에 쓰는 한국 부동산 금융 계산기 (정적 사이트)",
+  "scripts": {
+    "build": "node build.mjs",
+    "serve": "node serve.mjs",
+    "test": "node test/calc.test.mjs"
+  }
+}

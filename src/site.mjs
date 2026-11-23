@@ -1,0 +1,50 @@
+// 사이트 기본 설정 — 도메인이 정해지면 url만 바꾸면 됩니다.
+export const SITE = {
+  name: '집셈',
+  tagline: '집 살 때·빌릴 때·팔 때, 얼마인지 바로 계산',
+  homeTitle: '부동산 계산기 — 대출이자·DSR·양도세·취득세·평수',
+  url: 'https://example.com', // TODO: 실제 도메인으로 변경 (canonical·sitemap에 사용)
+  updated: '2026-11-17',
+  updatedKo: '2026년 11월 17일'
+};
+
+// 계산기 목록 — 홈 화면 타일과 관련 링크에 사용
+export const CALCS = {
+  'buy-cost':          { icon: '🧾', title: '집 살 때 총비용', short: '취득세·복비·등기비용까지 한 번에', ex: '서울 7.5억 집 → 약 2,400만 원 더 필요', k: '집 살때 총비용 매수 비용 잔금 부대비용 취득세 복비 인지세 등기비용 법무사 국민주택채권' },
+  'acquisition-tax':   { icon: '🏠', title: '취득세', short: '주택 수·지역별 취득세와 부가세', ex: '7.5억 1주택 → 1,650만 원', k: '취득세 생애최초 감면 다주택 중과 지방교육세 농특세' },
+  'brokerage-fee':     { icon: '🤝', title: '중개보수 (복비)', short: '매매·전세·월세 중개수수료 상한', ex: '8억 매매 → 320만 원', k: '중개보수 복비 중개수수료 부동산 수수료 전세 월세' },
+  'loan-limit':        { icon: '🏦', title: '대출 한도 (DSR)', short: 'LTV·스트레스 DSR로 얼마까지?', ex: '9억 집·연봉 7천 → 약 3.4억', k: '대출 한도 주담대 LTV DSR 스트레스 생애최초' },
+  'loan-interest':     { icon: '📉', title: '대출이자', short: '상환 방식별 월 납입액·총 이자', ex: '3억·4.2%·30년 → 월 147만 원', k: '대출 이자 원리금균등 원금균등 만기일시 중도상환수수료 상환' },
+  'rent-conversion':   { icon: '🔄', title: '전월세 전환', short: '전세 ↔ 월세 바꾸면 얼마?', ex: '전세 4억 → 보증금 1억 + 월 125만', k: '전월세 전환 전환율 월세 전세 비교 반전세' },
+  'deposit-protection':{ icon: '🛡️', title: '내 보증금 안전 체크', short: '깡통전세·최우선변제·신고 대상', ex: '서울 1.5억 → 5,500만 원 우선 보호', k: '보증금 전세사기 전입신고 깡통전세 최우선변제 소액임차인 확정일자 임대차 신고' },
+  'gift-tax':          { icon: '🎁', title: '증여세', short: '자녀·배우자에게 줄 때 세금', ex: '성인 자녀 1억 → 485만 원', k: '증여세 증여 자녀 배우자 혼인 출산 공제 세대생략 손주' },
+  'comprehensive-tax': { icon: '🏛️', title: '종부세', short: '공시가격 합계로 12월 종부세', ex: '1주택 공시 18억 → 약 153만 원', k: '종부세 종합부동산세 보유세 공시가격 고령자 장기보유 세액공제' },
+  'property-tax':      { icon: '📅', title: '재산세', short: '공시가격으로 7·9월 재산세', ex: '공시 5억 1주택 → 약 64만 원', k: '재산세 보유세 공시가격 공정시장가액비율 1주택 특례' },
+  'capital-gains-tax': { icon: '💰', title: '양도세', short: '팔 때 세금 · 1주택 비과세 확인', ex: '15억 매도·10년 거주 → 약 150만 원', k: '양도세 양도소득세 비과세 12억 장기보유특별공제 중과' },
+  'cheongyak-score':   { icon: '🎯', title: '청약 가점', short: '84점 만점 내 점수는?', ex: '무주택 5년·가족 2명·통장 8년 → 37점', k: '청약 가점 무주택 부양가족 통장' },
+  'area':              { icon: '📐', title: '평수 계산', short: '84㎡는 몇 평?', ex: '84㎡ → 25.4평', k: '평수 제곱미터 면적 변환 평형' }
+};
+
+export const GROUPS = [
+  { id: 'top', title: '많이 찾는 계산기', desc: '검색이 많은 순서예요', items: ['loan-interest', 'loan-limit', 'capital-gains-tax', 'acquisition-tax', 'area', 'buy-cost'] },
+  { id: 'deal', title: '계약할 때', desc: '복비·전세·월세', items: ['brokerage-fee', 'deposit-protection', 'rent-conversion'] },
+  { id: 'etc', title: '세금 · 청약', desc: '증여·보유세·청약', items: ['gift-tax', 'comprehensive-tax', 'property-tax', 'cheongyak-score'] }
+];
+
+// 법률·제도 안내 목록
+export const GUIDES = {
+  'changes-2026':      { title: '2026년 달라진 부동산 제도', short: '규제지역 확대, 양도세 중과 재개, 대출 규제까지 날짜순 정리', law: '여러 법령' },
+  'acquisition-tax':   { title: '취득세 제도', short: '세율 1~3%, 다주택 중과 8·12%, 생애최초 감면', law: '지방세법 제11조·제13조의2', calc: 'acquisition-tax' },
+  'brokerage-fee':     { title: '중개보수 제도', short: '거래 금액별 상한 요율과 한도액', law: '공인중개사법 제32조', calc: 'brokerage-fee' },
+  'loan-rules':        { title: '주택담보대출 규제 (LTV·DSR)', short: '규제지역 LTV 40%, 스트레스 금리, 한도 상한 6억', law: '금융위원회 행정지도·10.15 대책', calc: 'loan-limit' },
+  'lease-protection':  { title: '주택임대차보호법', short: '대항력·확정일자·최우선변제·계약갱신·5% 상한', law: '주택임대차보호법', calc: 'deposit-protection' },
+  'lease-report':      { title: '임대차 신고제·거래 신고', short: '보증금 6천만 원 또는 월세 30만 원 초과면 30일 안에 신고', law: '부동산 거래신고 등에 관한 법률', calc: 'deposit-protection' },
+  'land-permit':       { title: '규제지역·토지거래허가구역', short: '서울 전역·경기 12곳, 실거주 2년 의무', law: '부동산 거래신고 등에 관한 법률 제10·11조' },
+  'capital-gains-tax': { title: '양도소득세 제도', short: '1주택 12억 비과세, 장기보유공제, 다주택 중과', law: '소득세법 제89·95·104조', calc: 'capital-gains-tax' },
+  'gift-tax':          { title: '증여세 제도', short: '배우자 6억·자녀 5천만 공제, 10~50% 세율, 10년 합산', law: '상속세 및 증여세법 제53조', calc: 'gift-tax' },
+  'holding-tax':       { title: '재산세·종합부동산세', short: '6월 1일 기준, 공정시장가액비율, 1주택 특례', law: '지방세법 제110·111조, 종합부동산세법', calc: 'property-tax' },
+  'cheongyak':         { title: '청약 가점제', short: '무주택 32 + 부양가족 35 + 통장 17 = 84점', law: '주택공급에 관한 규칙 별표1', calc: 'cheongyak-score' }
+};
+
+// 국가법령정보센터 조문 링크
+export const law = (name, art) => `https://www.law.go.kr/법령/${encodeURIComponent(name.replace(/\s/g, ''))}${art ? '/' + encodeURIComponent(art) : ''}`;

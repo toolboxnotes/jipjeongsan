@@ -1,0 +1,255 @@
+/* 집셈 계산 엔진 — DOM 없이 순수 함수만. 브라우저(window.JL)와 Node(module.exports) 모두에서 사용 */
+(function (root) {
+  'use strict';
+  const EOK = 1e8, MAN = 1e4;
+  const floor = Math.floor, round = Math.round, min = Math.min, max = Math.max;
+
+  /* ---------- 취득세 (지방세법 제11조·제13조의2, 지방세특례제한법 제36조의3) ---------- */
+  function acquisitionTax(o) {
+    const p = +o.price || 0, n = +o.houses || 1;
+    let heavy = 0;
+    if (!o.cheap) {
+      if (o.adjusted) { if (n === 2 && !o.temp2) heavy = 8; else if (n >= 3) heavy = 12; }
+      else { if (n === 3) heavy = 8; else if (n >= 4) heavy = 12; }
+    }
+    let rate, edu, agri, label;
+    if (heavy) {
+      rate = heavy; edu = 0.4; agri = o.over85 ? (heavy === 8 ? 0.6 : 1.0) : 0;
+      label = `중과세율 ${heavy}%`;
+    } else {
+      if (p <= 6 * EOK) rate = 1;
+      else if (p <= 9 * EOK) rate = round((p * 2 / (3 * EOK) - 3) * 1e4) / 1e4; // 소수점 다섯째 자리 반올림
+      else rate = 3;
+      edu = rate / 10; agri = o.over85 ? 0.2 : 0; label = '일반세율';
+    }
+    const acq = floor(p * rate / 100);
+    const relief = (o.firstHome && n === 1 && !heavy && p <= 12 * EOK) ? min(acq, 200 * MAN) : 0;
+    const acqNet = acq - relief;
+    const eduTax = floor(p * edu / 100 * (acq ? acqNet / acq : 1));
+    const agriTax = floor(p * agri / 100);
+    return { rate, edu, agri, heavy, label, acq, relief, acqNet, eduTax, agriTax, total: acqNet + eduTax + agriTax };
+  }
+
+  /* ---------- 중개보수 (공인중개사법 제32조, 시행규칙 제20조 / 2021.10.19 개정 요율) ---------- */
+  const SALE = [[5e7, 0.6, 25e4, '5천만 원 미만'], [2e8, 0.5, 80e4, '5천만~2억 원 미만'], [9e8, 0.4, 0, '2억~9억 원 미만'], [12e8, 0.5, 0, '9억~12억 원 미만'], [15e8, 0.6, 0, '12억~15억 원 미만'], [Infinity, 0.7, 0, '15억 원 이상']];
+  const LEASE = [[5e7, 0.5, 20e4, '5천만 원 미만'], [1e8, 0.4, 30e4, '5천만~1억 원 미만'], [6e8, 0.3, 0, '1억~6억 원 미만'], [12e8, 0.4, 0, '6억~12억 원 미만'], [15e8, 0.5, 0, '12억~15억 원 미만'], [Infinity, 0.6, 0, '15억 원 이상']];
+  function brokerageFee(o) {
+    const type = o.type || 'sale', kind = o.kind || 'house';
+    const dep = +o.price || 0, rent = +o.rent || 0;
+    let amount = dep, how = '거래 금액';
+    if (type === 'monthly') {
+      amount = dep + rent * 100; how = '보증금 + 월세 × 100';
+      if (amount < 5e7) { amount = dep + rent * 70; how = '보증금 + 월세 × 70 (5천만 원 미만이라서)'; }
+    }
+    const table = type === 'sale' ? SALE : LEASE;
+    let rate, cap = 0, band;
+    if (kind === 'house') { const b = table.find(t => amount < t[0]); rate = b[1]; cap = b[2]; band = b[3]; }
+    else if (kind === 'officetel') { rate = type === 'sale' ? 0.5 : 0.4; band = '주거용 오피스텔'; }
+    else { rate = min(0.9, +o.etcRate || 0.9); band = '토지·상가 등 (0.9% 이내 협의)'; }
+    let fee = amount * rate / 100; const capped = !!cap && fee > cap; if (capped) fee = cap; fee = floor(fee);
+    const vat = o.vat ? floor(fee * 0.1) : 0;
+    return { amount, how, rate, cap, band, capped, fee, vat, total: fee + vat };
+  }
+
+  /* ---------- 인지세 (인지세법 제3조, 제6조: 주택 1억 이하 비과세) ---------- */
+  function stampDuty(price, isHouse) {
+    const p = +price || 0;
+    if (isHouse !== false && p <= 1 * EOK) return 0;
+    if (p <= 1e7) return 0; if (p <= 3e7) return 2e4; if (p <= 5e7) return 4e4;
+    if (p <= 1 * EOK) return 7e4; if (p <= 10 * EOK) return 15e4; return 35e4;
+  }
+
+  /* ---------- 등기 비용: 국민주택채권 (주택도시기금법 시행령 제8조 [별표 1]) ---------- */
+  // [시가표준액 미만 상한, 서울·광역시 %, 그 밖의 지역 %] — 주택, 시가표준액 2천만 원 미만은 매입 의무 없음
+  const BOND_HOUSE = [[2e7, 0, 0], [5e7, 1.3, 1.3], [1e8, 1.9, 1.4], [1.6e8, 2.1, 1.6], [2.6e8, 2.3, 1.8], [6e8, 2.6, 2.1], [Infinity, 3.1, 2.6]];
+  function housingBond(std, metro, discountPct) {
+    const s = +std || 0, b = BOND_HOUSE.find(t => s < t[0]);
+    const rate = metro ? b[1] : b[2];
+    const buy = round(s * rate / 100 / MAN) * MAN;           // 만 원 단위로 반올림
+    return { rate, buy, cost: round(buy * (+discountPct || 0) / 100) };
+  }
+  const REG_FEE = 15000; // 소유권이전등기 신청수수료 (등기사항증명서 등 수수료규칙 제5조의2, 서면 신청)
+
+  /* ---------- 대출 ---------- */
+  function pmt(P, ratePct, months) { const i = ratePct / 100 / 12; return months <= 0 ? 0 : (i ? P * i / (1 - Math.pow(1 + i, -months)) : P / months); }
+  function pv(monthly, ratePct, months) { const i = ratePct / 100 / 12; return i ? monthly * (1 - Math.pow(1 + i, -months)) / i : monthly * months; }
+  function loanSchedule(P, ratePct, months, method, grace) {
+    months = max(1, round(months)); const g = max(0, min(floor(grace || 0), months - 1));
+    const i = ratePct / 100 / 12, m = months - g, pay = pmt(P, ratePct, m);
+    let bal = P, totI = 0; const rows = [];
+    for (let k = 1; k <= months; k++) {
+      const int = bal * i; let pr = 0;
+      if (k > g) pr = method === 'equal' ? P / m : method === 'bullet' ? 0 : pay - int;
+      if (k === months) pr = bal; pr = min(pr, bal); bal -= pr; totI += int;
+      rows.push({ k, pay: pr + int, pr, int, bal: max(0, bal) });
+    }
+    return { rows, totalInterest: totI };
+  }
+  function prepaymentFee(amount, ratePct, elapsedM, freeM) {
+    const left = max(0, freeM - elapsedM);
+    return { left, fee: freeM > 0 ? floor(amount * ratePct / 100 * left / freeM) : 0 };
+  }
+
+  /* 주담대 한도: 지역·보유 주택 수 → LTV / 스트레스 금리 / 한도 상한 (2026.11 기준) */
+  const REGIONS = {
+    reg:   { name: '서울·경기 규제지역', stress: 3.0, cap: true },
+    metro: { name: '그 밖의 수도권', stress: 3.0, cap: true },
+    local: { name: '지방(비수도권)', stress: 0.75, cap: false }
+  };
+  function defaultLtv(region, owner, first) {
+    if (owner === 'multi') return region === 'local' ? 60 : 0;
+    if (region === 'reg') return first && owner === 'none' ? 70 : 40;
+    if (region === 'metro') return 70;
+    return first && owner === 'none' ? 80 : 70;
+  }
+  function loanCap(price) { return price <= 15 * EOK ? 6 * EOK : price <= 25 * EOK ? 4 * EOK : 2 * EOK; }
+  function loanLimit(o) {
+    const price = +o.price || 0, inc = +o.income || 0, ex = +o.existing || 0, r = +o.rate || 0, months = max(12, round((+o.years || 30) * 12));
+    const ltv = +o.ltv, stress = +o.stress, dsr = +o.dsr || 40;
+    const ltvLimit = price * ltv / 100;
+    const room = max(0, inc * dsr / 100 - ex);
+    const dsrLimit = pv(room / 12, r + stress, months);
+    const cap = o.cap ? loanCap(price) : Infinity;
+    const items = [
+      { key: 'ltv', name: '집값 기준 (LTV)', v: ltvLimit },
+      { key: 'dsr', name: '소득 기준 (DSR)', v: dsrLimit },
+      { key: 'cap', name: '정부 한도 상한', v: cap }
+    ];
+    const limit = max(0, min(ltvLimit, dsrLimit, cap));
+    const bind = items.reduce((a, b) => (b.v < a.v ? b : a));
+    const monthly = pmt(limit, r, months);
+    return { limit, bind, items, room, monthly, months, realDsr: inc ? (monthly * 12 + ex) / inc * 100 : 0 };
+  }
+
+  /* ---------- 양도소득세 (소득세법 제89·95·103·104조) ---------- */
+  const BASIC = [[14e6, 6, 0], [5e7, 15, 126e4], [8.8e7, 24, 576e4], [1.5e8, 35, 1544e4], [3e8, 38, 1994e4], [5e8, 40, 2594e4], [10e8, 42, 3594e4], [Infinity, 45, 6594e4]];
+  function basicTax(base, add) { if (base <= 0) return 0; const b = BASIC.find(t => base <= t[0]); return base * (b[1] + (add || 0)) / 100 - b[2]; }
+  function bracketRate(base) { return base <= 0 ? 0 : BASIC.find(t => base <= t[0])[1]; }
+  function capitalGainsTax(o) {
+    const sell = +o.sell || 0, buy = +o.buy || 0, cost = +o.cost || 0;
+    const hold = +o.hold || 0, live = +o.live || 0, mode = o.mode || 'one';
+    const gain = sell - buy - cost; const notes = [];
+    const res = { gain, taxableGain: 0, ltDeduct: 0, ltRate: 0, base: 0, tax: 0, local: 0, total: 0, exempt: false, rateText: '', notes };
+    if (gain <= 0) { res.rateText = '양도차익 없음'; return res; }
+    let taxable = gain;
+    let oneOk = false;
+    if (mode === 'one') {
+      oneOk = hold >= 2 && (!o.boughtInAdjusted || live >= 2);
+      if (!oneOk) notes.push(hold < 2 ? '2년 이상 보유해야 비과세가 돼요.' : '취득 당시 조정대상지역이면 2년 이상 살아야 비과세가 돼요.');
+      if (oneOk && sell <= 12 * EOK) { res.exempt = true; res.rateText = '1세대 1주택 비과세'; return res; }
+      if (oneOk) taxable = gain * (sell - 12 * EOK) / sell;
+    }
+    res.taxableGain = taxable;
+    const heavyAdd = mode === 'heavy2' ? 20 : mode === 'heavy3' ? 30 : 0;
+    let lt = 0; const h = floor(hold), l = floor(live);
+    if (!heavyAdd && h >= 3) {
+      if (oneOk && live >= 2) lt = min(40, 4 * h) + min(40, 4 * l);
+      else lt = min(30, 6 + 2 * (h - 3));
+    }
+    res.ltRate = lt; res.ltDeduct = taxable * lt / 100;
+    const base = max(0, taxable - res.ltDeduct - 250 * MAN); res.base = base;
+    let tax;
+    if (hold < 1) { tax = base * 0.7; res.rateText = '단기 양도 70%'; }
+    else if (hold < 2) { tax = base * 0.6; res.rateText = '단기 양도 60%'; }
+    else { tax = basicTax(base, heavyAdd); res.rateText = `기본세율 ${bracketRate(base)}%` + (heavyAdd ? ` + 중과 ${heavyAdd}%p` : ''); }
+    if (heavyAdd && hold < 2) { const t2 = basicTax(base, heavyAdd); if (t2 > tax) { tax = t2; res.rateText = `기본세율 + 중과 ${heavyAdd}%p`; } }
+    res.tax = floor(max(0, tax)); res.local = floor(res.tax * 0.1); res.total = res.tax + res.local;
+    return res;
+  }
+
+  /* ---------- 재산세 (지방세법 제110·111·111조의2, 시행령 제109조 / 2026년분) ---------- */
+  function propertyTax(o) {
+    const pub = +o.official || 0, one = !!o.oneHouse;
+    const ratio = one ? (pub <= 3 * EOK ? 43 : pub <= 6 * EOK ? 44 : 45) : 60;
+    const base = floor(pub * ratio / 100);
+    const special = one && pub <= 9 * EOK;
+    const T = special
+      ? [[6e7, 0.05, 0], [1.5e8, 0.1, 3e4], [3e8, 0.2, 13.5e4], [Infinity, 0.35, 43.5e4]]
+      : [[6e7, 0.1, 0], [1.5e8, 0.15, 6e4], [3e8, 0.25, 19.5e4], [Infinity, 0.4, 57e4]];
+    let prev = 0, tax = 0, bracket = null;
+    for (const [lim, r, fixed] of T) { if (base <= lim) { tax = fixed + (base - prev) * r / 100; bracket = { from: prev, rate: r, fixed }; break; } prev = lim; }
+    tax = floor(tax);
+    const urban = o.urban === false ? 0 : floor(base * 0.14 / 100);
+    const edu = floor(tax * 0.2);
+    const total = tax + urban + edu;
+    return { ratio, base, special, bracket, tax, urban, edu, total, split: total > 20 * MAN };
+  }
+
+  /* ---------- 증여세 (상속세 및 증여세법 제26·47·53·53조의2·57·69조) ---------- */
+  const GIFT_RATE = [[1e8, 10, 0], [5e8, 20, 1e7], [10e8, 30, 6e7], [30e8, 40, 1.6e8], [Infinity, 50, 4.6e8]];
+  const GIFT_DEDUCT = { spouse: 6e8, adult: 5e7, minor: 2e7, parent: 5e7, relative: 1e7, other: 0 };
+  function giftRateTax(base) { if (base <= 0) return 0; const b = GIFT_RATE.find(t => base <= t[0]); return base * b[1] / 100 - b[2]; }
+  function giftTax(o) {
+    const amt = +o.amount || 0, prior = +o.prior || 0, rel = o.relation || 'adult';
+    const total = amt + prior;                                   // 10년 안 같은 사람에게 받은 재산 합산
+    const marriage = o.marriage && ['adult', 'minor'].includes(rel) ? 1e8 : 0; // 혼인·출산 공제 (직계존속 → 직계비속)
+    const deduct = min(total, GIFT_DEDUCT[rel] + marriage);
+    const base = max(0, total - deduct);
+    const calc = giftRateTax(base);
+    const surRate = o.skip ? (rel === 'minor' && total > 20e8 ? 40 : 30) : 0;  // 세대생략 할증
+    const surcharge = calc * surRate / 100;
+    // 이미 낸 세금(어림): 이전 증여분만으로 계산한 세액
+    const priorDeduct = min(prior, GIFT_DEDUCT[rel] + marriage);
+    const paid = prior ? giftRateTax(max(0, prior - priorDeduct)) * (1 + surRate / 100) * (o.report !== false ? 0.97 : 1) : 0;
+    const before = max(0, calc + surcharge - paid);
+    const credit = o.report !== false ? before * 0.03 : 0;      // 신고세액공제 3%
+    const tax = floor(max(0, before - credit) / 10) * 10;
+    const bracket = base > 0 ? GIFT_RATE.find(t => base <= t[0]) : null;
+    return { total, deduct, marriage, base, calc: floor(calc), surRate, surcharge: floor(surcharge), paid: floor(paid), credit: floor(credit), tax, bracket, freeLeft: max(0, GIFT_DEDUCT[rel] + marriage - prior) };
+  }
+
+  /* ---------- 종합부동산세 (종합부동산세법 제8·9조, 시행령 제2조의4 / 2026년 현행) ---------- */
+  const JB_GENERAL = [[3e8, 0.5, 0], [6e8, 0.7, 150e4], [12e8, 1.0, 360e4], [25e8, 1.3, 960e4], [50e8, 1.5, 2650e4], [94e8, 2.0, 6400e4], [Infinity, 2.7, 15200e4]];
+  const JB_HEAVY = [[3e8, 0.5, 0], [6e8, 0.7, 150e4], [12e8, 1.0, 360e4], [25e8, 2.0, 960e4], [50e8, 3.0, 3560e4], [94e8, 4.0, 11060e4], [Infinity, 5.0, 28660e4]];
+  function comprehensiveTax(o) {
+    const pub = +o.official || 0, type = o.type || 'one';
+    const deductBase = type === 'one' ? 12e8 : 9e8;
+    const base = floor(max(0, pub - deductBase) * 0.6);
+    if (!base) return { base: 0, deductBase, calc: 0, propCredit: 0, ageCredit: 0, holdCredit: 0, credit: 0, tax: 0, agri: 0, total: 0, bracket: null };
+    const T = type === 'three' ? JB_HEAVY : JB_GENERAL;
+    let prev = 0, calc = 0, bracket = null;
+    for (const [lim, r, fixed] of T) { if (base <= lim) { calc = fixed + (base - prev) * r / 100; bracket = { from: prev, rate: r, fixed }; break; } prev = lim; }
+    // 재산세 공제(어림): 종부세 과세표준에 해당하는 재산세 상당액 = 과세표준 × 재산세 공정시장가액비율 × 0.4%
+    const propRatio = type === 'one' ? 0.45 : 0.6;
+    const propCredit = min(calc, base * propRatio * 0.004);
+    const afterProp = calc - propCredit;
+    let ageC = 0, holdC = 0;
+    if (type === 'one') {
+      ageC = { u60: 0, a60: 20, a65: 30, a70: 40 }[o.age || 'u60'];
+      holdC = { h0: 0, h5: 20, h10: 40, h15: 50 }[o.hold || 'h0'];
+    }
+    const pctC = min(80, ageC + holdC);
+    const credit = afterProp * pctC / 100;
+    const tax = floor(afterProp - credit);
+    const agri = floor(tax * 0.2);
+    return { base, deductBase, calc: floor(calc), bracket, propCredit: floor(propCredit), ageCredit: ageC, holdCredit: holdC, creditPct: pctC, credit: floor(credit), tax, agri, total: tax + agri };
+  }
+
+  /* ---------- 소액임차인 최우선변제 (주택임대차보호법 시행령 제10·11조, 2023.2.21 시행) ---------- */
+  const SMALL_TENANT = {
+    seoul: { name: '서울특별시', limit: 16500 * MAN, protect: 5500 * MAN },
+    dense: { name: '수도권 과밀억제권역 · 세종 · 용인 · 화성 · 김포', limit: 14500 * MAN, protect: 4800 * MAN },
+    metro: { name: '광역시 · 안산 · 광주(경기) · 파주 · 이천 · 평택', limit: 8500 * MAN, protect: 2800 * MAN },
+    other: { name: '그 밖의 지역', limit: 7500 * MAN, protect: 2500 * MAN }
+  };
+  function smallTenant(region, deposit) {
+    const r = SMALL_TENANT[region]; const d = +deposit || 0; const ok = d > 0 && d <= r.limit;
+    return { ok, limit: r.limit, protect: ok ? min(d, r.protect) : 0, maxProtect: r.protect, name: r.name };
+  }
+  /* 임대차 신고 대상 (부동산거래신고법 제6조의2, 시행령 제4조의3) */
+  function leaseReport(deposit, rent) { return (+deposit || 0) > 6000 * MAN || (+rent || 0) > 30 * MAN; }
+
+  /* ---------- 청약 가점 (주택공급에 관한 규칙 별표1) ---------- */
+  function scoreHome(years, owner) { if (owner) return 0; if (years < 1) return 2; return min(32, 2 * (floor(years) + 1)); }
+  function scoreFamily(n) { return min(35, 5 + 5 * max(0, floor(n))); }
+  function scoreAccount(years) { if (years < 0.5) return 1; if (years < 1) return 2; return min(17, floor(years) + 2); }
+
+  /* ---------- 전월세 ---------- */
+  function jeonseToMonthly(jeonse, keep, convPct) { return max(0, jeonse - keep) * convPct / 100 / 12; }
+  function monthlyToJeonse(deposit, rent, convPct) { return convPct ? deposit + rent * 12 / (convPct / 100) : deposit; }
+
+  const PY = 400 / 121;
+
+  const api = { EOK, MAN, acquisitionTax, brokerageFee, SALE, LEASE, stampDuty, BOND_HOUSE, housingBond, REG_FEE, pmt, pv, loanSchedule, prepaymentFee, REGIONS, defaultLtv, loanCap, loanLimit, BASIC, basicTax, capitalGainsTax, propertyTax, GIFT_RATE, GIFT_DEDUCT, giftTax, JB_GENERAL, JB_HEAVY, comprehensiveTax, SMALL_TENANT, smallTenant, leaseReport, scoreHome, scoreFamily, scoreAccount, jeonseToMonthly, monthlyToJeonse, PY };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.JL = api;
+})(typeof globalThis !== "undefined" ? globalThis : this);
