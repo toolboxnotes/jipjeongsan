@@ -237,6 +237,25 @@ npm run serve     # http://localhost:8080
 
 `dist/`는 저장소에 넣지 않고 (`.gitignore`), Cloudflare에서 빌드합니다.
 
+### 9.1 한국 접속 속도 — 도메인 DNS는 "DNS 전용"으로 (2026-11-23 실측)
+
+무료 요금제 도메인을 Cloudflare 프록시(주황색 구름)로 연결하면, 한국 사용자가 미국 데이터센터로 연결됩니다. KT 회선에서 실측한 결과:
+
+| 연결 방식 | 연결된 데이터센터 | 왕복 시간 |
+|---|---|---|
+| `toolboxnotes.com` (무료 요금제, 프록시) | 시애틀 SEA | 약 500~700ms |
+| 테스트 하위 도메인 (프록시) | 로스앤젤레스 LAX | 약 140~150ms |
+| 같은 테스트 하위 도메인 (**DNS 전용** CNAME → `*.pages.dev`) | **서울 ICN** | **약 7~20ms** |
+| `toolbox-notes.pages.dev` | 서울 ICN | 약 5~16ms |
+
+같은 페이지(블로그 홈) 로딩: 프록시 DOMContentLoaded 4.8초 → DNS 전용 0.8초.
+
+원인: 무료 요금제 영역(zone)의 IP 대역(104.21.x / 172.67.x)과 Pages 전용 IP 대역(172.66.x)의 한국 라우팅이 다름. DNS 전용 CNAME은 Pages IP로 바로 연결되므로 서울에서 응답합니다. Pages가 SSL 인증서를 자동 발급하며, 테스트에서 HTTPS 정상 동작을 확인했습니다.
+
+**집셈 배포 시**: Pages 사용자 지정 도메인을 추가한 뒤, Cloudflare DNS에서 해당 CNAME 레코드의 프록시를 끄고 **DNS 전용**으로 바꿉니다. 연결 후 `https://도메인/cdn-cgi/trace`에서 `colo=ICN`인지 확인합니다.
+
+DNS 전용의 단점: 영역(zone) 단위 기능(페이지 규칙, 리디렉션 규칙, WAF, 캐시 규칙, Web Analytics 자동 삽입 등)이 적용되지 않습니다. 순수 정적 사이트인 집셈에는 영향이 거의 없으며, 필요한 리디렉션은 Pages의 `_redirects` 파일로 처리합니다. 다른 통신사(SK, LG)에서도 확인하면 좋습니다.
+
 ---
 
 ## 10. 알려진 한계
