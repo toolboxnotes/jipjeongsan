@@ -18,19 +18,36 @@ const add = (p, html) => { write(p === '/' ? 'index.html' : p.replace(/^\//, '')
 /* assets */
 fs.mkdirSync(path.join(OUT, 'assets'), { recursive: true });
 for (const f of ['css/app.css', 'js/lib.js', 'js/ui.js', 'js/pages.js']) fs.copyFileSync(path.join(ROOT, 'src', f), path.join(OUT, 'assets', path.basename(f)));
-write('assets/icon.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#0b5d63"/><text x="32" y="44" font-size="34" font-weight="700" text-anchor="middle" fill="#fff" font-family="serif">집</text></svg>`);
+write('assets/icon.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#2b6cf6"/><text x="32" y="44" font-size="34" font-weight="800" text-anchor="middle" fill="#fff" font-family="sans-serif">집</text></svg>`);
 
 /* home */
-const tile = s => { const c = CALCS[s]; return `<a class="tile" href="/${s}/" data-k="${c.title} ${c.k}"><b>${c.title}</b><p>${c.short}</p><span class="ex">${c.ex}</span></a>`; };
+// 계산기 아이콘 (24×24 선 아이콘, currentColor)
+const ICON = {
+  'buy-cost': '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+  'acquisition-tax': '<path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M10 20v-5h4v5"/>',
+  'brokerage-fee': '<circle cx="8" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.5"/><path d="M3 19c0-3 2.2-5 5-5s5 2 5 5M14 14.5c.8-.3 1.6-.5 2.5-.5 2.5 0 4.5 1.8 4.5 4.5"/>',
+  'loan-limit': '<path d="M3 9.5 12 4l9 5.5M4 20h16M6 10v7M10 10v7M14 10v7M18 10v7"/>',
+  'loan-interest': '<path d="M5 19 19 5"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>',
+  'rent-conversion': '<path d="M4 8h14l-3-3M20 16H6l3 3"/>',
+  'deposit-protection': '<path d="M12 3 5 6v5.5c0 4.3 3 8 7 9.5 4-1.5 7-5.2 7-9.5V6z"/><path d="m9 12 2 2 4-4"/>',
+  'gift-tax': '<rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M3 9h18M12 9v11M12 9c-2-4-6-4-6-1.5S10 9 12 9c2 0 6-.5 6-3S14 5 12 9"/>',
+  'comprehensive-tax': '<path d="M4 21V8l6-4v17M10 21h10V10l-6-2"/><path d="M14 13h2M14 17h2M6 11h2M6 15h2"/>',
+  'property-tax': '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+  'capital-gains-tax': '<path d="M4 17 10 11l4 4 6-7"/><path d="M15 8h5v5"/>',
+  'cheongyak-score': '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8" fill="currentColor"/>',
+  'area': '<rect x="3" y="8" width="18" height="8" rx="1.5"/><path d="M7 8v3M11 8v4M15 8v3M19 8v2"/>'
+};
+const ico = s => `<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[s] || ''}</svg></span>`;
+const tile = s => { const c = CALCS[s]; return `<a class="tile" href="/${s}/" data-k="${c.title} ${c.k}">${ico(s)}<b>${c.title}</b><p>${c.short}</p><span class="ex">${c.ex}</span></a>`; };
 // 홈 첫 화면의 숫자 기둥: [이름, 값, 설명, 링크]
 const FIGS = [['한국은행 기준금리', '3.25%', '2026.11.26 인상 · 다음 결정 1.14', '/rent-conversion/'], ['전월세 전환율 상한', '5.25%', '기준금리 + 2%p', '/rent-conversion/'], ['수도권 스트레스 금리', '3.0%p', '지방 0.75%p · 2027.6월까지', '/loan-limit/'], ['규제지역 주담대 상한', '6억', '집값 15억 원 이하 기준', '/loan-limit/'], ['종부세 1주택 공제', '12억', '2027년분 실거주 14억', '/comprehensive-tax/']];
 const changes = [['2026.12.10', '지방 주담대 스트레스 DSR 2단계, 2027년 6월까지 유지'], ['2026.12.2', '종부세·양도세 개정안 국회 통과 — 2027년부터 적용'], ['2026.11.26', '기준금리 3.25%로 인상, 전월세 전환율 상한 5.25%'], ['2026.7.1', '동탄·기흥·구리 규제지역 추가 (경기 15곳)']];
 add('/', page({
   path: '/', home: true, desc: `취득세, 중개보수(복비), 주택담보대출 한도(LTV·DSR), 대출 이자, 전월세 전환, 보증금 안전 체크, 재산세, 양도세, 청약 가점을 쉽고 빠르게 계산하세요. ${SITE.updatedKo} 기준.`,
-  body: `<section class="hero"><div><h1>집 살 때, 빌릴 때, 팔 때<br>얼마인지 바로 계산해요</h1>
-<p class="lead">무료 부동산 계산기 — 어려운 용어 없이, 숫자 몇 개만 넣으면 끝. 모든 결과에 법 조문과 계산식을 함께 보여 드려요.</p>
-<label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="q" type="search" placeholder="예: 취득세, 복비, 대출 한도, 전세" aria-label="계산기 찾기"></label></div>
-<div><dl class="figs">${FIGS.map(([k, v, s, u]) => `<div><dt><a href="${u}" style="color:inherit">${k}</a><small>${s}</small></dt><dd>${v}</dd></div>`).join('')}</dl><p class="figs-cap">지금 적용되는 숫자 · ${SITE.updatedKo} 기준</p></div></section>
+  body: `<section class="hero"><h1>집 살 때, 빌릴 때, 팔 때<br><em>얼마인지 바로</em> 계산해요</h1>
+<p class="lead">어려운 용어 없이, 숫자 몇 개만 넣으면 끝. 모든 결과에 법 조문과 계산식을 함께 보여 드려요.</p>
+<label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="q" type="search" placeholder="예: 취득세, 복비, 대출 한도, 전세" aria-label="계산기 찾기"></label>
+<div class="figs-wrap"><p class="figs-cap">지금 적용되는 숫자 · ${SITE.updatedKo} 기준</p><div class="figs">${FIGS.map(([k, v, s, u]) => `<a href="${u}"><span class="fk">${k}</span><b class="fv">${v}</b><small>${s}</small></a>`).join('')}</div></div></section>
 ${GROUPS.map(g => `<section class="sec"><div class="sec-title"><h2>${g.title}</h2><p>${g.desc}</p></div><div class="tiles">${g.items.map(tile).join('')}</div></section>`).join('')}
 <section><div class="sec-title"><h2>최근 바뀐 제도</h2><p><a href="/law/changes-2027/">2027년 달라지는 제도 →</a></p></div>
 <div class="news">${changes.map(([d, t]) => `<a href="/law/changes-2026/"><time>${d}</time><span>${t}</span></a>`).join('')}</div></section>`,
