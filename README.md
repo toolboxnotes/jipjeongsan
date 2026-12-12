@@ -55,11 +55,9 @@ src/css/app.css      스타일
 build.mjs            dist/ 생성
 ```
 
-## 공개 전 할 일
+## 배포
 
-1. `src/site.mjs`의 `url`을 실제 도메인으로 변경 (canonical, sitemap에 사용)
-2. Cloudflare Pages에 배포 (빌드 명령 `npm run build`, 출력 폴더 `dist`)
-3. "집셈"을 정식으로 쓰기 전에 KIPRIS(kipris.or.kr)에서 상표 확인
+하위 도메인 **`jipsem.toolboxnotes.com`** (Cloudflare Pages 별도 프로젝트, 빌드 명령 `npm run build`, 출력 폴더 `dist`, CNAME은 DNS 전용). 자세한 순서는 `docs/DEVELOPMENT.md` §9, 남은 작업 전체는 §12.
 
 ## 정기적으로 확인할 규정 (기준일 2026-11-17)
 

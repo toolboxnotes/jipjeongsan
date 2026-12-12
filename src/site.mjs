@@ -1,9 +1,9 @@
-// 사이트 기본 설정 — 도메인이 정해지면 url만 바꾸면 됩니다.
+// 사이트 기본 설정 — 도메인을 바꿀 때는 url만 바꾸면 됩니다.
 export const SITE = {
   name: '집셈',
   tagline: '집 살 때·빌릴 때·팔 때, 얼마인지 바로 계산',
   homeTitle: '부동산 계산기 — 대출이자·DSR·양도세·취득세·평수',
-  url: 'https://example.com', // TODO: 실제 도메인으로 변경 (canonical·sitemap에 사용)
+  url: 'https://jipsem.toolboxnotes.com', // canonical·sitemap에 사용 (2026-12-12 하위 도메인으로 결정)
   updated: '2026-11-17',
   updatedKo: '2026년 11월 17일'
 };
