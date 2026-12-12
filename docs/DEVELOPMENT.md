@@ -194,7 +194,7 @@ docs/
 | 최우선변제 | 2023-02-21 기준 | `lib.js` `SMALL_TENANT` | 시행령 개정 시 |
 | 법무사 비용 어림값 | 100만 원 | `calcs.mjs` buy-cost `lawyer` | 필요할 때 |
 
-수정한 뒤에는 `site.mjs`의 `SITE.updated / updatedKo`와 홈 "최근 바뀐 제도"(`build.mjs`의 `changes`)도 함께 고칩니다.
+수정한 뒤에는 `site.mjs`의 `SITE.updated / updatedKo`, 홈 "최근 바뀐 제도"(`build.mjs`의 `changes`)와 홈 숫자 기둥(`build.mjs`의 `FIGS`: 기준금리·전환율·스트레스 금리 등)도 함께 고칩니다.
 
 ---
 
