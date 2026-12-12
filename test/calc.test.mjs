@@ -38,3 +38,14 @@ t('종부세 1주택 공시 12억 이하 0원', () => assert.equal(J.comprehensi
 t('종부세 1주택 18억 산출세액 192만', () => assert.equal(J.comprehensiveTax({ official: 18e8, type: 'one' }).calc, 1920000));
 t('종부세 세액공제 최대 80%', () => assert.equal(J.comprehensiveTax({ official: 18e8, type: 'one', age: 'a70', hold: 'h15' }).creditPct, 80));
 t('종부세 3주택 30억 과표 12.6억 → 1,080만', () => assert.equal(J.comprehensiveTax({ official: 30e8, type: 'three' }).calc, 10800000));
+
+// 2026-12 개정 반영
+t('생애최초 인구감소지역 한도 300만', () => assert.equal(J.acquisitionTax({ price: 4e8, houses: 1, firstHome: true, popDecline: true }).relief, 3000000));
+t('생애최초 일반 한도 200만 유지', () => assert.equal(J.acquisitionTax({ price: 4e8, houses: 1, firstHome: true }).relief, 2000000));
+t('양도세 중과 가산 연도별 (2026 +20, 2027 +5, 2028 +10, 2029 +20)', () => { assert.equal(J.heavyAddFor('heavy2', 2026), 20); assert.equal(J.heavyAddFor('heavy2', 2027), 5); assert.equal(J.heavyAddFor('heavy3', 2027), 10); assert.equal(J.heavyAddFor('heavy3', 2028), 15); assert.equal(J.heavyAddFor('heavy2', 2029), 20); });
+t('양도세 2주택 2027 양도 세금이 2026보다 적음', () => { const o = { sell: 10e8, buy: 6e8, hold: 5, live: 0, mode: 'heavy2' }; assert.ok(J.capitalGainsTax({ ...o, year: 2027 }).total < J.capitalGainsTax({ ...o, year: 2026 }).total); });
+t('양도세 2주택 2027: 과표 3.975억 × (40+5)% − 2,594만', () => assert.equal(J.capitalGainsTax({ sell: 10e8, buy: 6e8, hold: 5, live: 0, mode: 'heavy2', year: 2027 }).tax, Math.floor(397500000 * 0.45 - 25940000)));
+t('종부세 2026년분 기본값 = 현행 (60%)', () => assert.equal(J.comprehensiveTax({ official: 18e8, type: 'one' }).ratio, 60));
+t('종부세 2027년분 실거주 1주택 14억 공제·70%', () => { const r = J.comprehensiveTax({ official: 18e8, type: 'one', year: 2027 }); assert.equal(r.deductBase, 14e8); assert.equal(r.base, 2.8e8); });
+t('종부세 2027년분 비거주 1주택 12억', () => assert.equal(J.comprehensiveTax({ official: 18e8, type: 'one', year: 2027, live: false }).deductBase, 12e8));
+t('종부세 2027년분 1주택 14억 이하 0원', () => assert.equal(J.comprehensiveTax({ official: 14e8, type: 'one', year: 2027 }).total, 0));

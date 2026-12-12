@@ -22,7 +22,7 @@ write('assets/icon.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 6
 
 /* home */
 const tile = s => { const c = CALCS[s]; return `<a class="tile" href="/${s}/" data-k="${c.title} ${c.k}"><span class="ic">${c.icon}</span><b>${c.title}</b><p>${c.short}</p><span class="ex">${c.ex}</span></a>`; };
-const changes = [['2026.10.1', '조정지역 일시적 2주택, 기존 집 2년 안에 팔아야'], ['2026.7.1', '하반기 스트레스 DSR — 지방 주담대 0.75% 유지'], ['2026.5.10', '다주택자 양도세 중과 다시 적용'], ['2025.10.16', '서울 전역·경기 12곳 규제지역, 주담대 최대 6억']];
+const changes = [['2026.12.10', '지방 주담대 스트레스 DSR 2단계, 2027년 6월까지 유지'], ['2026.12.2', '종부세·양도세 개정안 국회 통과 — 2027년부터 적용'], ['2026.11.26', '기준금리 3.25%로 인상, 전월세 전환율 상한 5.25%'], ['2026.7.1', '동탄·기흥·구리 규제지역 추가 (경기 15곳)']];
 add('/', page({
   path: '/', home: true, desc: `취득세, 중개보수(복비), 주택담보대출 한도(LTV·DSR), 대출 이자, 전월세 전환, 보증금 안전 체크, 재산세, 양도세, 청약 가점을 쉽고 빠르게 계산하세요. ${SITE.updatedKo} 기준.`,
   body: `<section class="hero"><h1>집 살 때, 빌릴 때, 팔 때<br><span>얼마인지 바로</span> 계산해요</h1>
@@ -44,7 +44,7 @@ ${below(c.prose + (c.faq ? faqHtml(c.faq) : ''), c.related, c.guide)}`;
 }
 
 /* law index */
-const order = ['changes-2026', 'acquisition-tax', 'loan-rules', 'lease-protection', 'lease-report', 'land-permit', 'brokerage-fee', 'capital-gains-tax', 'gift-tax', 'holding-tax', 'cheongyak'];
+const order = ['changes-2027', 'changes-2026', 'acquisition-tax', 'loan-rules', 'lease-protection', 'lease-report', 'land-permit', 'brokerage-fee', 'capital-gains-tax', 'gift-tax', 'holding-tax', 'cheongyak'];
 add('/law/', page({
   path: '/law/', title: '부동산 법률·제도 안내', nav: 'law', h1: '부동산 법률·제도, 쉽게 정리했어요',
   desc: '취득세, 대출 규제, 주택임대차보호법, 임대차 신고, 토지거래허가, 양도세, 재산세·종부세, 청약 가점까지 — 근거 법령 조문과 함께 쉬운 말로 정리했습니다.',

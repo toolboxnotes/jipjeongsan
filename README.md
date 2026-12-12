@@ -7,9 +7,9 @@
 ## 명령어
 
 ```bash
-npm run build   # dist/ 생성 (27개 페이지 + sitemap.xml + robots.txt)
+npm run build   # dist/ 생성 (28개 페이지 + sitemap.xml + robots.txt)
 npm run serve   # 로컬 미리보기 http://localhost:8080
-npm test        # 계산 엔진 단위 테스트 (검증 사례 34개)
+npm test        # 계산 엔진 단위 테스트 (검증 사례 43개)
 ```
 
 Node.js 18 이상만 있으면 되고, 설치할 패키지는 없습니다.

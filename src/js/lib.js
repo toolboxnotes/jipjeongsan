@@ -23,11 +23,13 @@
       edu = rate / 10; agri = o.over85 ? 0.2 : 0; label = '일반세율';
     }
     const acq = floor(p * rate / 100);
-    const relief = (o.firstHome && n === 1 && !heavy && p <= 12 * EOK) ? min(acq, 200 * MAN) : 0;
+    // 생애최초 감면 한도: 200만 원, 인구감소지역 300만 원 (2026.1.1~, 특례 기한 2028.12.31)
+    const reliefCap = (o.popDecline ? 300 : 200) * MAN;
+    const relief = (o.firstHome && n === 1 && !heavy && p <= 12 * EOK) ? min(acq, reliefCap) : 0;
     const acqNet = acq - relief;
     const eduTax = floor(p * edu / 100 * (acq ? acqNet / acq : 1));
     const agriTax = floor(p * agri / 100);
-    return { rate, edu, agri, heavy, label, acq, relief, acqNet, eduTax, agriTax, total: acqNet + eduTax + agriTax };
+    return { rate, edu, agri, heavy, label, acq, relief, reliefCap, acqNet, eduTax, agriTax, total: acqNet + eduTax + agriTax };
   }
 
   /* ---------- 중개보수 (공인중개사법 제32조, 시행규칙 제20조 / 2021.10.19 개정 요율) ---------- */
@@ -90,7 +92,8 @@
     return { left, fee: freeM > 0 ? floor(amount * ratePct / 100 * left / freeM) : 0 };
   }
 
-  /* 주담대 한도: 지역·보유 주택 수 → LTV / 스트레스 금리 / 한도 상한 (2026.11 기준) */
+  /* 주담대 한도: 지역·보유 주택 수 → LTV / 스트레스 금리 / 한도 상한
+     (2026.12 기준 · 지방 주담대 2단계 스트레스 DSR은 금융위 2026.12.10 결정으로 2027.6.30까지 유지) */
   const REGIONS = {
     reg:   { name: '서울·경기 규제지역', stress: 3.0, cap: true },
     metro: { name: '그 밖의 수도권', stress: 3.0, cap: true },
@@ -125,11 +128,18 @@
   const BASIC = [[14e6, 6, 0], [5e7, 15, 126e4], [8.8e7, 24, 576e4], [1.5e8, 35, 1544e4], [3e8, 38, 1994e4], [5e8, 40, 2594e4], [10e8, 42, 3594e4], [Infinity, 45, 6594e4]];
   function basicTax(base, add) { if (base <= 0) return 0; const b = BASIC.find(t => base <= t[0]); return base * (b[1] + (add || 0)) / 100 - b[2]; }
   function bracketRate(base) { return base <= 0 ? 0 : BASIC.find(t => base <= t[0])[1]; }
+  // 다주택 중과 가산세율 (양도 연도별, 2026.12.2 소득세법 개정): [2주택, 3주택 이상]
+  // 2026.5.10~12.31 +20/+30%p → 2027년 +5/+10%p (한시 인하) → 2028년 +10/+15%p → 2029년~ +20/+30%p
+  const HEAVY_ADD = { 2026: [20, 30], 2027: [5, 10], 2028: [10, 15], 2029: [20, 30] };
+  function heavyAddFor(mode, year) {
+    const y = HEAVY_ADD[+year] || HEAVY_ADD[2026];
+    return mode === 'heavy2' ? y[0] : mode === 'heavy3' ? y[1] : 0;
+  }
   function capitalGainsTax(o) {
     const sell = +o.sell || 0, buy = +o.buy || 0, cost = +o.cost || 0;
     const hold = +o.hold || 0, live = +o.live || 0, mode = o.mode || 'one';
     const gain = sell - buy - cost; const notes = [];
-    const res = { gain, taxableGain: 0, ltDeduct: 0, ltRate: 0, base: 0, tax: 0, local: 0, total: 0, exempt: false, rateText: '', notes };
+    const res = { gain, taxableGain: 0, ltDeduct: 0, ltRate: 0, base: 0, tax: 0, local: 0, total: 0, exempt: false, rateText: '', notes, heavyAdd: 0 };
     if (gain <= 0) { res.rateText = '양도차익 없음'; return res; }
     let taxable = gain;
     let oneOk = false;
@@ -140,7 +150,7 @@
       if (oneOk) taxable = gain * (sell - 12 * EOK) / sell;
     }
     res.taxableGain = taxable;
-    const heavyAdd = mode === 'heavy2' ? 20 : mode === 'heavy3' ? 30 : 0;
+    const heavyAdd = heavyAddFor(mode, o.year); res.heavyAdd = heavyAdd;
     let lt = 0; const h = floor(hold), l = floor(live);
     if (!heavyAdd && h >= 3) {
       if (oneOk && live >= 2) lt = min(40, 4 * h) + min(40, 4 * l);
@@ -198,14 +208,18 @@
     return { total, deduct, marriage, base, calc: floor(calc), surRate, surcharge: floor(surcharge), paid: floor(paid), credit: floor(credit), tax, bracket, freeLeft: max(0, GIFT_DEDUCT[rel] + marriage - prior) };
   }
 
-  /* ---------- 종합부동산세 (종합부동산세법 제8·9조, 시행령 제2조의4 / 2026년 현행) ---------- */
+  /* ---------- 종합부동산세 (종합부동산세법 제8·9조, 시행령 제2조의4) ----------
+     2026년분: 현행 (공제 12억/9억, 공정시장가액비율 60%)
+     2027년분: 2026.12.2 개정 — 1세대 1주택 실거주 14억 / 비거주 12억, 공정시장가액비율 하한 70%(시행령 확정 전, 최소값으로 계산).
+               세액공제 개편(보유→거주, 금액 한도)은 시행령 확정 후 반영. 3주택 중과 세율은 2027년분까지 유지 */
   const JB_GENERAL = [[3e8, 0.5, 0], [6e8, 0.7, 150e4], [12e8, 1.0, 360e4], [25e8, 1.3, 960e4], [50e8, 1.5, 2650e4], [94e8, 2.0, 6400e4], [Infinity, 2.7, 15200e4]];
   const JB_HEAVY = [[3e8, 0.5, 0], [6e8, 0.7, 150e4], [12e8, 1.0, 360e4], [25e8, 2.0, 960e4], [50e8, 3.0, 3560e4], [94e8, 4.0, 11060e4], [Infinity, 5.0, 28660e4]];
   function comprehensiveTax(o) {
-    const pub = +o.official || 0, type = o.type || 'one';
-    const deductBase = type === 'one' ? 12e8 : 9e8;
-    const base = floor(max(0, pub - deductBase) * 0.6);
-    if (!base) return { base: 0, deductBase, calc: 0, propCredit: 0, ageCredit: 0, holdCredit: 0, credit: 0, tax: 0, agri: 0, total: 0, bracket: null };
+    const pub = +o.official || 0, type = o.type || 'one', year = +o.year === 2027 ? 2027 : 2026;
+    const deductBase = type === 'one' ? (year === 2027 && o.live !== false ? 14e8 : 12e8) : 9e8;
+    const ratio = year === 2027 ? 70 : 60;
+    const base = floor(max(0, pub - deductBase) * ratio / 100);
+    if (!base) return { year, ratio, base: 0, deductBase, calc: 0, propCredit: 0, ageCredit: 0, holdCredit: 0, credit: 0, tax: 0, agri: 0, total: 0, bracket: null };
     const T = type === 'three' ? JB_HEAVY : JB_GENERAL;
     let prev = 0, calc = 0, bracket = null;
     for (const [lim, r, fixed] of T) { if (base <= lim) { calc = fixed + (base - prev) * r / 100; bracket = { from: prev, rate: r, fixed }; break; } prev = lim; }
@@ -222,7 +236,7 @@
     const credit = afterProp * pctC / 100;
     const tax = floor(afterProp - credit);
     const agri = floor(tax * 0.2);
-    return { base, deductBase, calc: floor(calc), bracket, propCredit: floor(propCredit), ageCredit: ageC, holdCredit: holdC, creditPct: pctC, credit: floor(credit), tax, agri, total: tax + agri };
+    return { year, ratio, base, deductBase, calc: floor(calc), bracket, propCredit: floor(propCredit), ageCredit: ageC, holdCredit: holdC, creditPct: pctC, credit: floor(credit), tax, agri, total: tax + agri };
   }
 
   /* ---------- 소액임차인 최우선변제 (주택임대차보호법 시행령 제10·11조, 2023.2.21 시행) ---------- */
@@ -250,6 +264,6 @@
 
   const PY = 400 / 121;
 
-  const api = { EOK, MAN, acquisitionTax, brokerageFee, SALE, LEASE, stampDuty, BOND_HOUSE, housingBond, REG_FEE, pmt, pv, loanSchedule, prepaymentFee, REGIONS, defaultLtv, loanCap, loanLimit, BASIC, basicTax, capitalGainsTax, propertyTax, GIFT_RATE, GIFT_DEDUCT, giftTax, JB_GENERAL, JB_HEAVY, comprehensiveTax, SMALL_TENANT, smallTenant, leaseReport, scoreHome, scoreFamily, scoreAccount, jeonseToMonthly, monthlyToJeonse, PY };
+  const api = { EOK, MAN, acquisitionTax, brokerageFee, SALE, LEASE, stampDuty, BOND_HOUSE, housingBond, REG_FEE, pmt, pv, loanSchedule, prepaymentFee, REGIONS, defaultLtv, loanCap, loanLimit, BASIC, basicTax, HEAVY_ADD, heavyAddFor, capitalGainsTax, propertyTax, GIFT_RATE, GIFT_DEDUCT, giftTax, JB_GENERAL, JB_HEAVY, comprehensiveTax, SMALL_TENANT, smallTenant, leaseReport, scoreHome, scoreFamily, scoreAccount, jeonseToMonthly, monthlyToJeonse, PY };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.JL = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -11,8 +11,8 @@
   function acqInput() {
     const houses = +U.seg('houses');
     const adjusted = $('adj') ? U.seg('adj') === '1' : ['seoul', 'gg'].includes(U.seg('loc'));
-    U.enable('first', houses === 1); U.enable('temp2', houses === 2 && adjusted);
-    return { price: U.money('price'), houses, adjusted, over85: U.chk('over85'), temp2: U.chk('temp2'), cheap: U.chk('cheap'), firstHome: U.chk('first') };
+    U.enable('first', houses === 1); U.enable('temp2', houses === 2 && adjusted); U.enable('pop', houses === 1 && U.chk('first'));
+    return { price: U.money('price'), houses, adjusted, over85: U.chk('over85'), temp2: U.chk('temp2'), cheap: U.chk('cheap'), firstHome: U.chk('first'), popDecline: U.chk('pop') };
   }
   function acqBasis(o, a) {
     const mid = !a.heavy && o.price > 6e8 && o.price <= 9e8;
@@ -20,7 +20,7 @@
     if (a.heavy) out.push({ law: '지방세법', art: '제13조의2', t: `다주택 중과 ${a.heavy}%`, f: `${U.kor(o.price)} × ${a.heavy}% = ${U.won(a.acq)}` });
     else if (mid) out.push({ law: '지방세법', art: '제11조', t: '6억~9억 원 구간 세율', f: `${eok(o.price)} × 2 ÷ 3 − 3 = ${U.pct(a.rate, 4)} → ${U.kor(o.price)} × ${U.pct(a.rate, 4)} = ${U.won(a.acq)}` });
     else out.push({ law: '지방세법', art: '제11조', t: '취득세', f: `${U.kor(o.price)} × ${U.pct(a.rate, 4)} = ${U.won(a.acq)}` });
-    if (a.relief) out.push({ law: '지방세특례제한법', art: '제36조의3', t: `생애최초 감면 ${U.won(a.relief)} (최대 200만 원)` });
+    if (a.relief) out.push({ law: '지방세특례제한법', art: '제36조의3', t: `생애최초 감면 ${U.won(a.relief)} (최대 ${a.reliefCap / 1e4}만 원${a.reliefCap > 2e6 ? ' · 인구감소지역' : ''})` });
     out.push({ law: '지방세법', art: '제151조', t: '지방교육세', f: `${U.kor(o.price)} × ${U.pct(a.edu, 4)} = ${U.won(a.eduTax)}` });
     return out;
   }
@@ -269,15 +269,15 @@
     /* ---------------- 종부세 ---------------- */
     'comprehensive-tax'() {
       U.run(() => {
-        const type = U.seg('type'), pub = U.money('official');
-        show('w-age', type === 'one'); show('w-hold', type === 'one');
-        const r = JL.comprehensiveTax({ official: pub, type, age: U.seg('age'), hold: U.seg('hold') });
+        const type = U.seg('type'), pub = U.money('official'), year = +U.seg('year');
+        show('w-age', type === 'one'); show('w-hold', type === 'one'); show('w-live', type === 'one' && year === 2027);
+        const r = JL.comprehensiveTax({ official: pub, type, age: U.seg('age'), hold: U.seg('hold'), year, live: U.chk('live') });
         big(r.total);
         if (!r.base) U.say($('rs'), `공시가격 합계가 <b>${U.short(r.deductBase)}</b> 이하라 <b>종부세 대상이 아니에요</b>.`, 'g');
-        else U.say($('rs'), `12월 1~15일에 <b>${U.short(r.total)}</b>을 내요 (농어촌특별세 포함).` + (r.creditPct ? `<br>1주택 세액공제 <b>${r.creditPct}%</b>로 ${U.short(r.credit)} 줄었어요.` : ''), type === 'three' ? 'w' : '');
+        else U.say($('rs'), `${r.year}년 12월 1~15일에 <b>${U.short(r.total)}</b>을 내요 (농어촌특별세 포함).` + (r.year === 2027 ? '<br>2027년분은 개정 내용을 반영한 어림값이에요.' : '') + (r.creditPct ? `<br>1주택 세액공제 <b>${r.creditPct}%</b>로 ${U.short(r.credit)} 줄었어요.` : ''), type === 'three' ? 'w' : '');
         U.stack($('rst'), r.base ? [{ v: r.tax, c: C.c1 }, { v: r.agri, c: C.c2 }] : []);
         U.lines($('rl'), !r.base ? [{ k: '공제 금액', v: U.short(r.deductBase) }, { k: '종부세', v: '0원', tot: true }] : [
-          { k: '과세표준', sub: `(공시가격 − ${U.short(r.deductBase)}) × 60%`, v: U.won(r.base) },
+          { k: '과세표준', sub: `(공시가격 − ${U.short(r.deductBase)}) × ${r.ratio}%`, v: U.won(r.base) },
           { k: '산출세액', sub: `${r.bracket.rate}% 구간`, v: U.won(r.calc) },
           { k: '재산세 공제 (어림)', sub: '같은 부분에 낸 재산세', v: '−' + U.won(r.propCredit) },
           r.creditPct ? { k: '1주택 세액공제', sub: `나이 ${r.ageCredit}% + 보유 ${r.holdCredit}% (최대 80%)`, v: '−' + U.won(r.credit) } : null,
@@ -287,7 +287,7 @@
         ]);
         const bk = r.bracket;
         U.basis(!r.base ? [{ law: '종합부동산세법', art: '제8조', t: `공제 금액 ${U.short(r.deductBase)} 이하는 과세하지 않아요` }] : [
-          { law: '종합부동산세법', art: '제8조', t: '과세표준', f: `(${U.kor(pub)} − ${U.kor(r.deductBase)}) × 60% = ${U.won(r.base)}` },
+          { law: '종합부동산세법', art: '제8조', t: '과세표준', f: `(${U.kor(pub)} − ${U.kor(r.deductBase)}) × ${r.ratio}% = ${U.won(r.base)}` },
           { law: '종합부동산세법', art: '제9조', t: type === 'three' ? '세율 (3주택 이상)' : '세율', f: bk.from ? `${U.won(bk.fixed)} + (${U.won(r.base)} − ${U.won(bk.from)}) × ${bk.rate}% = ${U.won(r.calc)}` : `${U.won(r.base)} × ${bk.rate}% = ${U.won(r.calc)}` },
           { law: '종합부동산세법 시행령', art: '제4조의3', t: '재산세 공제 (표준세율로 어림)', f: `${U.won(r.base)} × ${type === 'one' ? 45 : 60}% × 0.4% = ${U.won(r.propCredit)}` },
           { law: '농어촌특별세법', art: '제5조', t: '종부세의 20%' }
@@ -323,11 +323,12 @@
       U.run(() => {
         const mode = U.seg('mode'), sell = U.money('sell'), hold = U.num('hold');
         U.enable('adjBuy', mode === 'one');
-        const r = JL.capitalGainsTax({ sell, buy: U.money('buy'), cost: U.money('cost'), hold, live: U.num('live'), mode, boughtInAdjusted: U.chk('adjBuy') });
+        const year = +U.seg('year'); show('w-year', mode.startsWith('heavy'));
+        const r = JL.capitalGainsTax({ sell, buy: U.money('buy'), cost: U.money('cost'), hold, live: U.num('live'), mode, boughtInAdjusted: U.chk('adjBuy'), year });
         big(r.total);
         if (r.gain <= 0) U.say($('rs'), '판 가격이 산 가격보다 낮아 <b>양도차익이 없어요</b>. 세금이 없어요.', 'g');
         else if (r.exempt) U.say($('rs'), '1세대 1주택 요건을 채웠고 12억 원 이하라 <b>세금이 없어요</b> (비과세).', 'g');
-        else U.say($('rs'), `양도차익 ${U.short(r.gain)} 중 <b>${U.short(r.total)}</b>을 세금으로 내요.` + (r.notes.length ? `<br>${r.notes.join(' ')}` : '') + (mode.startsWith('heavy') ? '<br>중과 대상은 장기보유특별공제를 받을 수 없어요.' : ''), mode.startsWith('heavy') ? 'w' : '');
+        else U.say($('rs'), `양도차익 ${U.short(r.gain)} 중 <b>${U.short(r.total)}</b>을 세금으로 내요.` + (r.notes.length ? `<br>${r.notes.join(' ')}` : '') + (mode.startsWith('heavy') ? `<br>${year}년 양도 기준 중과 +${r.heavyAdd}%p · 장기보유특별공제는 받을 수 없어요.` : ''), mode.startsWith('heavy') ? 'w' : '');
         U.stack($('rst'), r.gain > 0 ? [{ v: r.total, c: C.c2 }, { v: r.gain - r.total, c: C.c3 }] : []);
         U.lines($('rl'), r.gain <= 0 || r.exempt ? [{ k: '양도차익', v: U.won(Math.max(0, r.gain)) }, { k: '세금', v: '0원', tot: true }] : [
           { k: '양도차익', sub: '판 가격 − 산 가격 − 필요경비', v: U.won(r.gain) },
@@ -345,7 +346,7 @@
         else if (r.gain > 0) {
           if (r.taxableGain !== r.gain) b.push({ law: '소득세법', art: '제89조', t: '12억 원 초과 고가주택', f: `${U.short(r.gain)} × (${U.kor(sell)} − 12억) ÷ ${U.kor(sell)} = ${U.won(r.taxableGain)}` });
           b.push({ law: '소득세법', art: '제95조', t: `장기보유특별공제 ${r.ltRate}%` + (mode.startsWith('heavy') ? ' (중과 대상 배제)' : '') });
-          const row = JL.BASIC.find(t => r.base <= t[0]), add = mode === 'heavy2' ? 20 : mode === 'heavy3' ? 30 : 0;
+          const row = JL.BASIC.find(t => r.base <= t[0]), add = r.heavyAdd;
           b.push(hold < 2 && !add ? { law: '소득세법', art: '제104조', t: '단기 양도 세율', f: `${U.won(r.base)} × ${hold < 1 ? 70 : 60}% = ${U.won(r.tax)}` }
             : { law: '소득세법', art: '제104조', t: '세율', f: `${U.won(r.base)} × ${row[1] + add}% − 누진공제 ${U.won(row[2])} = ${U.won(r.tax)}` });
         }

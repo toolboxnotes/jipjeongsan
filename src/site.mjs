@@ -4,8 +4,8 @@ export const SITE = {
   tagline: '집 살 때·빌릴 때·팔 때, 얼마인지 바로 계산',
   homeTitle: '부동산 계산기 — 대출이자·DSR·양도세·취득세·평수',
   url: 'https://jipsem.toolboxnotes.com', // canonical·sitemap에 사용 (2026-12-12 하위 도메인으로 결정)
-  updated: '2026-11-17',
-  updatedKo: '2026년 11월 17일'
+  updated: '2026-12-12',
+  updatedKo: '2026년 12월 12일'
 };
 
 // 계산기 목록 — 홈 화면 타일과 관련 링크에 사용
@@ -33,13 +33,14 @@ export const GROUPS = [
 
 // 법률·제도 안내 목록
 export const GUIDES = {
+  'changes-2027':      { title: '2027년 달라지는 부동산 제도', short: '종부세 14억 공제, 양도세 중과 한시 인하, 전세대출 보증까지', law: '종합부동산세법·소득세법 등' },
   'changes-2026':      { title: '2026년 달라진 부동산 제도', short: '규제지역 확대, 양도세 중과 재개, 대출 규제까지 날짜순 정리', law: '여러 법령' },
   'acquisition-tax':   { title: '취득세 제도', short: '세율 1~3%, 다주택 중과 8·12%, 생애최초 감면', law: '지방세법 제11조·제13조의2', calc: 'acquisition-tax' },
   'brokerage-fee':     { title: '중개보수 제도', short: '거래 금액별 상한 요율과 한도액', law: '공인중개사법 제32조', calc: 'brokerage-fee' },
   'loan-rules':        { title: '주택담보대출 규제 (LTV·DSR)', short: '규제지역 LTV 40%, 스트레스 금리, 한도 상한 6억', law: '금융위원회 행정지도·10.15 대책', calc: 'loan-limit' },
   'lease-protection':  { title: '주택임대차보호법', short: '대항력·확정일자·최우선변제·계약갱신·5% 상한', law: '주택임대차보호법', calc: 'deposit-protection' },
   'lease-report':      { title: '임대차 신고제·거래 신고', short: '보증금 6천만 원 또는 월세 30만 원 초과면 30일 안에 신고', law: '부동산 거래신고 등에 관한 법률', calc: 'deposit-protection' },
-  'land-permit':       { title: '규제지역·토지거래허가구역', short: '서울 전역·경기 12곳, 실거주 2년 의무', law: '부동산 거래신고 등에 관한 법률 제10·11조' },
+  'land-permit':       { title: '규제지역·토지거래허가구역', short: '서울 전역·경기 15곳, 실거주 2년 의무', law: '부동산 거래신고 등에 관한 법률 제10·11조' },
   'capital-gains-tax': { title: '양도소득세 제도', short: '1주택 12억 비과세, 장기보유공제, 다주택 중과', law: '소득세법 제89·95·104조', calc: 'capital-gains-tax' },
   'gift-tax':          { title: '증여세 제도', short: '배우자 6억·자녀 5천만 공제, 10~50% 세율, 10년 합산', law: '상속세 및 증여세법 제53조', calc: 'gift-tax' },
   'holding-tax':       { title: '재산세·종합부동산세', short: '6월 1일 기준, 공정시장가액비율, 1주택 특례', law: '지방세법 제110·111조, 종합부동산세법', calc: 'property-tax' },
