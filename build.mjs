@@ -18,18 +18,21 @@ const add = (p, html) => { write(p === '/' ? 'index.html' : p.replace(/^\//, '')
 /* assets */
 fs.mkdirSync(path.join(OUT, 'assets'), { recursive: true });
 for (const f of ['css/app.css', 'js/lib.js', 'js/ui.js', 'js/pages.js']) fs.copyFileSync(path.join(ROOT, 'src', f), path.join(OUT, 'assets', path.basename(f)));
-write('assets/icon.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#2f5bea"/><text x="32" y="44" font-size="34" font-weight="800" text-anchor="middle" fill="#fff" font-family="sans-serif">집</text></svg>`);
+write('assets/icon.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#0b5d63"/><text x="32" y="44" font-size="34" font-weight="700" text-anchor="middle" fill="#fff" font-family="serif">집</text></svg>`);
 
 /* home */
-const tile = s => { const c = CALCS[s]; return `<a class="tile" href="/${s}/" data-k="${c.title} ${c.k}"><span class="ic">${c.icon}</span><b>${c.title}</b><p>${c.short}</p><span class="ex">${c.ex}</span></a>`; };
+const tile = s => { const c = CALCS[s]; return `<a class="tile" href="/${s}/" data-k="${c.title} ${c.k}"><b>${c.title}</b><p>${c.short}</p><span class="ex">${c.ex}</span></a>`; };
+// 홈 첫 화면의 숫자 기둥: [이름, 값, 설명, 링크]
+const FIGS = [['한국은행 기준금리', '3.25%', '2026.11.26 인상 · 다음 결정 1.14', '/rent-conversion/'], ['전월세 전환율 상한', '5.25%', '기준금리 + 2%p', '/rent-conversion/'], ['수도권 스트레스 금리', '3.0%p', '지방 0.75%p · 2027.6월까지', '/loan-limit/'], ['규제지역 주담대 상한', '6억', '집값 15억 원 이하 기준', '/loan-limit/'], ['종부세 1주택 공제', '12억', '2027년분 실거주 14억', '/comprehensive-tax/']];
 const changes = [['2026.12.10', '지방 주담대 스트레스 DSR 2단계, 2027년 6월까지 유지'], ['2026.12.2', '종부세·양도세 개정안 국회 통과 — 2027년부터 적용'], ['2026.11.26', '기준금리 3.25%로 인상, 전월세 전환율 상한 5.25%'], ['2026.7.1', '동탄·기흥·구리 규제지역 추가 (경기 15곳)']];
 add('/', page({
   path: '/', home: true, desc: `취득세, 중개보수(복비), 주택담보대출 한도(LTV·DSR), 대출 이자, 전월세 전환, 보증금 안전 체크, 재산세, 양도세, 청약 가점을 쉽고 빠르게 계산하세요. ${SITE.updatedKo} 기준.`,
-  body: `<section class="hero"><h1>집 살 때, 빌릴 때, 팔 때<br><span>얼마인지 바로</span> 계산해요</h1>
-<p class="lead">무료 부동산 계산기 — 어려운 용어 없이, 숫자 몇 개만 넣으면 끝. ${SITE.updatedKo} 법령 기준.</p>
-<label class="search"><span aria-hidden="true">🔍</span><input id="q" type="search" placeholder="예: 취득세, 복비, 대출 한도, 전세" aria-label="계산기 찾기"></label></section>
+  body: `<section class="hero"><div><h1>집 살 때, 빌릴 때, 팔 때<br>얼마인지 바로 계산해요</h1>
+<p class="lead">무료 부동산 계산기 — 어려운 용어 없이, 숫자 몇 개만 넣으면 끝. 모든 결과에 법 조문과 계산식을 함께 보여 드려요.</p>
+<label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="q" type="search" placeholder="예: 취득세, 복비, 대출 한도, 전세" aria-label="계산기 찾기"></label></div>
+<div><dl class="figs">${FIGS.map(([k, v, s, u]) => `<div><dt><a href="${u}" style="color:inherit">${k}</a><small>${s}</small></dt><dd>${v}</dd></div>`).join('')}</dl><p class="figs-cap">지금 적용되는 숫자 · ${SITE.updatedKo} 기준</p></div></section>
 ${GROUPS.map(g => `<section class="sec"><div class="sec-title"><h2>${g.title}</h2><p>${g.desc}</p></div><div class="tiles">${g.items.map(tile).join('')}</div></section>`).join('')}
-<section><div class="sec-title"><h2>최근 바뀐 제도</h2><p><a href="/law/changes-2026/">전체 보기 →</a></p></div>
+<section><div class="sec-title"><h2>최근 바뀐 제도</h2><p><a href="/law/changes-2027/">2027년 달라지는 제도 →</a></p></div>
 <div class="news">${changes.map(([d, t]) => `<a href="/law/changes-2026/"><time>${d}</time><span>${t}</span></a>`).join('')}</div></section>`,
   jsonld: { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: SITE.url, inLanguage: 'ko' }
 }));
@@ -49,14 +52,14 @@ add('/law/', page({
   path: '/law/', title: '부동산 법률·제도 안내', nav: 'law', h1: '부동산 법률·제도, 쉽게 정리했어요',
   desc: '취득세, 대출 규제, 주택임대차보호법, 임대차 신고, 토지거래허가, 양도세, 재산세·종부세, 청약 가점까지 — 근거 법령 조문과 함께 쉬운 말로 정리했습니다.',
   lead: `모든 내용에 근거 법령 조문 링크를 달았어요. 기준일 ${SITE.updatedKo}.`, crumbs: [['법률·제도']],
-  body: `<div class="lawgrid">${order.map(k => `<a class="lawcard" href="/law/${k}/"><b>${GUIDES[k].title}</b><p>${GUIDES[k].short}</p><small>📜 ${GUIDES[k].law}</small></a>`).join('')}</div>`
+  body: `<div class="lawgrid">${order.map(k => `<a class="lawcard" href="/law/${k}/"><b>${GUIDES[k].title}</b><p>${GUIDES[k].short}</p><small>${GUIDES[k].law}</small></a>`).join('')}</div>`
 }));
 
 /* guides */
 for (const k of order) {
   const g = GUIDE_PAGES[k], meta = GUIDES[k];
-  const calc = meta.calc ? `<a class="rel" href="/${meta.calc}/"><em>${CALCS[meta.calc].icon}</em>${CALCS[meta.calc].title} 계산하기</a>` : '';
-  const others = order.filter(x => x !== k).slice(0, 6).map(x => `<a class="rel" href="/law/${x}/"><em>📘</em>${GUIDES[x].title}</a>`).join('');
+  const calc = meta.calc ? `<a class="rel" href="/${meta.calc}/">${CALCS[meta.calc].title} 계산하기</a>` : '';
+  const others = order.filter(x => x !== k).slice(0, 6).map(x => `<a class="rel" href="/law/${x}/">${GUIDES[x].title}</a>`).join('');
   const body = `<div class="guide"><article><div class="tldr"><b>3줄 요약</b><ol>${g.tldr.map(t => `<li>${t}</li>`).join('')}</ol></div>
 <div class="card prose"><div class="updated">법령 기준일 ${SITE.updatedKo} · 법령 원문은 국가법령정보센터 링크로 확인할 수 있어요.</div>${g.body}${sources(g.src)}</div></article>
 <aside class="card side">${calc ? `<h3>바로 계산</h3>${calc}<h3 style="margin-top:18px">다른 제도</h3>` : '<h3>다른 제도</h3>'}${others}</aside></div>`;

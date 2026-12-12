@@ -113,7 +113,7 @@
     basis(items) {
       const el = $('#rbasis'); if (!el) return;
       el.hidden = !items.length;
-      el.innerHTML = '<b>📜 계산 근거</b>' + items.map(i => `<div style="margin-top:6px">${i.law ? `<a href="${U.law(i.law, i.art)}" target="_blank" rel="noopener">${i.law}${i.art ? ' ' + i.art : ''}</a>` : ''}${i.t ? ' ' + i.t : ''}${i.f ? `<span class="f">${i.f}</span>` : ''}</div>`).join('');
+      el.innerHTML = '<b>계산 근거</b>' + items.map(i => `<div style="margin-top:6px">${i.law ? `<a href="${U.law(i.law, i.art)}" target="_blank" rel="noopener">${i.law}${i.art ? ' ' + i.art : ''}</a>` : ''}${i.t ? ' ' + i.t : ''}${i.f ? `<span class="f">${i.f}</span>` : ''}</div>`).join('');
     },
     say(el, html, tone) { el.className = 'res-say' + (tone ? ' ' + tone : ''); el.innerHTML = html; },
     mini(text) { const m = $('.mini b'); if (m) m.textContent = text; },

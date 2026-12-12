@@ -1,7 +1,9 @@
 /* 계산기별 화면 로직 */
 (function () {
   'use strict';
-  const C = { c1: '#2f5bea', c2: '#f2a33a', c3: '#19a974', c4: '#9a6bff', c5: '#c3cad6' };
+  // 차트 색: CSS 변수(--c1~c4)를 읽어 밝은/어두운 테마 모두 맞춤
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const C = { get c1() { return css('--c1') || '#0b5d63'; }, get c2() { return css('--c2') || '#c47f2c'; }, get c3() { return css('--c3') || '#7fb2b5'; }, get c4() { return css('--c4') || '#14161a'; }, c5: '#c3cad6' };
   const $ = id => document.getElementById(id);
   const show = (id, on) => { const el = $(id); if (el) el.style.display = on ? '' : 'none'; };
   const big = n => { $('rb').textContent = U.short(n); $('rk').textContent = n >= 1e4 ? U.won(n) : ''; U.mini(U.short(n)); };
@@ -126,7 +128,7 @@
         if (lim <= 0) U.say($('rs'), ltv === 0 ? '이 조건에서는 <b>주택담보대출을 받을 수 없어요</b> (LTV 0%).' : '소득 대비 기존 대출이 많아 <b>추가 대출이 어려워요</b>.', 'b');
         else U.say($('rs'), `<b>${r.bind.name}</b>에서 한도가 정해져요.<br>집값의 <b>${U.pct(r.limit / price * 100, 0)}</b>를 빌릴 수 있고, 나머지 <b>${U.short(Math.max(0, price - lim))}</b>은 내 돈이 필요해요.`);
         U.stack($('rst'), [{ v: lim, c: C.c1 }, { v: Math.max(0, price - lim), c: C.c5 }]);
-        U.lines($('rl'), r.items.map(i => ({ k: (i === r.bind ? '✔ ' : '') + i.name, sub: i.key === 'ltv' ? `집값 × ${ltv}%` : i.key === 'dsr' ? `심사 금리 ${U.pct(rate + st)} 기준` : (isFinite(i.v) ? '수도권·규제지역 주담대 상한' : '지방은 상한 없음'), v: isFinite(i.v) ? U.short(i.v) : '없음', c: i === r.bind ? C.c1 : null })));
+        U.lines($('rl'), r.items.map(i => ({ k: (i === r.bind ? '● ' : '') + i.name, sub: i.key === 'ltv' ? `집값 × ${ltv}%` : i.key === 'dsr' ? `심사 금리 ${U.pct(rate + st)} 기준` : (isFinite(i.v) ? '수도권·규제지역 주담대 상한' : '지방은 상한 없음'), v: isFinite(i.v) ? U.short(i.v) : '없음', c: i === r.bind ? C.c1 : null })));
         const mp = JL.pmt(lim, rate, r.months);
         U.lines($('rl2'), [
           { k: '이 한도로 빌리면 매달', sub: `원리금균등 · ${years}년 · ${U.pct(rate)}`, v: U.won(mp) },
@@ -220,11 +222,11 @@
         const st = JL.smallTenant(U.seg('region'), dep), rep = JL.leaseReport(dep, rent);
         U.lines($('rl'), [{ k: '앞선 빚', v: U.short(senior), c: C.c2 }, { k: '내 보증금', v: U.short(dep), c: C.c1 }, { k: '남는 여유', v: U.short(Math.max(0, price - senior - dep)), c: C.c5 }]);
         U.lines($('chk'), [
-          { k: (st.ok ? '✅ ' : '⚪ ') + '소액임차인 최우선변제', sub: st.ok ? `경매 때 은행보다 먼저 최대 ${U.short(st.protect)}` : `보증금이 ${U.short(st.limit)}를 넘어 해당 없음`, v: st.ok ? U.short(st.protect) : '해당 없음' },
-          { k: (rep ? '📝 ' : '⚪ ') + '임대차 신고', sub: rep ? '계약일부터 30일 안에 신고 (확정일자 자동)' : '보증금 6천만·월세 30만 원 이하라 의무 아님', v: rep ? '신고 대상' : '대상 아님' },
-          { k: '🏠 전입신고 + 확정일자', sub: '이삿날 바로 — 다음 날 0시부터 대항력', v: '필수' },
-          { k: '📄 등기부등본 확인', sub: '계약 당일·잔금 당일 두 번, 을구 근저당 확인', v: '필수' },
-          { k: '🛡️ 전세보증보험', sub: 'HUG·HF·SGI 가입 가능 여부 확인', v: '권장' }
+          { k: '소액임차인 최우선변제', sub: st.ok ? `경매 때 은행보다 먼저 최대 ${U.short(st.protect)}` : `보증금이 ${U.short(st.limit)}를 넘어 해당 없음`, v: st.ok ? U.short(st.protect) : '해당 없음' },
+          { k: '임대차 신고', sub: rep ? '계약일부터 30일 안에 신고 (확정일자 자동)' : '보증금 6천만·월세 30만 원 이하라 의무 아님', v: rep ? '신고 대상' : '대상 아님' },
+          { k: '전입신고 + 확정일자', sub: '이삿날 바로 — 다음 날 0시부터 대항력', v: '필수' },
+          { k: '등기부등본 확인', sub: '계약 당일·잔금 당일 두 번, 을구 근저당 확인', v: '필수' },
+          { k: '전세보증보험', sub: 'HUG·HF·SGI 가입 가능 여부 확인', v: '권장' }
         ]);
         U.basis([
           price ? { t: '<b>깡통전세 위험도</b> (참고 기준: 70% 주의 · 80% 위험)', f: `(${U.kor(senior)} + ${U.kor(dep)}) ÷ ${U.kor(price)} = ${U.pct(ratio, 1)}` } : null,

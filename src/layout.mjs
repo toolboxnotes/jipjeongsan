@@ -18,16 +18,19 @@ export function page({ path, title, desc, h1, lead = '', crumbs = [], body, page
 <meta property="og:title" content="${fullTitle}">
 <meta property="og:description" content="${desc}">
 <meta property="og:url" content="${url}">
-<meta name="theme-color" content="#2f5bea">
+<meta name="theme-color" content="#0b5d63">
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Libre+Caslon+Text:wght@400;700&family=Noto+Serif+KR:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="/assets/app.css">
 ${ld}
 </head>
 <body${pageId ? ` data-page="${pageId}"` : ''}>
 <header class="top"><div class="wrap">
-<a class="logo" href="/"><i>집</i>${SITE.name}</a>
+<a class="logo" href="/">${SITE.name}<i>부동산 계산기</i></a>
 <nav><a href="/"${nav === 'calc' ? ' class="on"' : ''}>계산기</a><a href="/law/"${nav === 'law' ? ' class="on"' : ''}>법률·제도</a></nav>
 </div></header>
 <main class="wrap">
@@ -51,8 +54,8 @@ ${body}
 
 // 계산기 페이지 아래쪽: 설명(왼쪽) + 관련 링크(오른쪽)
 export function below(prose, related = [], guide = '') {
-  const rel = related.map(s => `<a class="rel" href="/${s}/"><em>${CALCS[s].icon}</em>${CALCS[s].title}</a>`).join('');
-  const g = guide ? `<a class="rel" href="/law/${guide}/"><em>📘</em>${GUIDES[guide].title} 자세히</a>` : '';
+  const rel = related.map(s => `<a class="rel" href="/${s}/">${CALCS[s].title}</a>`).join('');
+  const g = guide ? `<a class="rel" href="/law/${guide}/">${GUIDES[guide].title} 자세히</a>` : '';
   return `<div class="below"><article class="card prose">${prose}</article><aside class="card side"><h3>함께 쓰면 좋은 계산기</h3>${g}${rel}</aside></div>`;
 }
 
