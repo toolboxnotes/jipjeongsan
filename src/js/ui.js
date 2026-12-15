@@ -60,7 +60,7 @@
     b.addEventListener('click', async () => {
       const url = shareUrl();
       try { history.replaceState(null, '', url); } catch (e) { }
-      try { await navigator.clipboard.writeText(url); done('링크를 복사했어요. 카톡·문자에 붙여 넣으세요.'); }
+      try { await navigator.clipboard.writeText(url); done('링크를 복사했습니다. 카톡·문자에 붙여 넣으세요.'); }
       catch (e) {
         let f = $('.share-fallback'); if (!f) { f = document.createElement('input'); f.className = 'share-fallback'; f.readOnly = true; b.parentNode.appendChild(f); }
         f.value = url; f.focus(); f.select(); done('아래 주소를 길게 눌러 복사하세요.');

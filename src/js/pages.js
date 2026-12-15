@@ -41,7 +41,7 @@
         const etc = U.money('etc'), loan = U.money('loan');
         const extra = a.total + f.total + regTotal + etc, need = o.price + extra;
         big(extra);
-        U.say($('rs'), `<b>${U.kor(o.price)}</b> 집을 사면 집값 외에 <b>${U.short(extra)}</b>이 더 들어요.<br>잔금 날까지 모두 <b>${U.kor(need)}</b>을 준비하세요.` + (loan ? `<br>대출 ${U.short(loan)}을 빼면 <b>내 돈은 ${U.kor(Math.max(0, need - loan))}</b> 필요해요.` : ''), a.heavy ? 'w' : '');
+        U.say($('rs'), `<b>${U.kor(o.price)}</b> 집을 사면 집값 외에 <b>${U.short(extra)}</b>이 더 듭니다.<br>잔금 날까지 모두 <b>${U.kor(need)}</b>을 준비하세요.` + (loan ? `<br>대출 ${U.short(loan)}을 빼면 <b>내 돈은 ${U.kor(Math.max(0, need - loan))}</b> 필요합니다.` : ''), a.heavy ? 'w' : '');
         U.stack($('rst'), [{ v: a.total, c: C.c1 }, { v: f.total, c: C.c2 }, { v: regTotal, c: C.c3 }, { v: etc, c: C.c4 }]);
         U.lines($('rl'), [
           { k: '취득세 + 지방교육세 + 농특세', sub: `${a.label} ${U.pct(a.rate, 4)}` + (a.relief ? ` · 생애최초 ${U.short(a.relief)} 감면` : ''), v: U.won(a.total), c: C.c1 },
@@ -65,8 +65,8 @@
       U.run(() => {
         const o = acqInput(), a = JL.acquisitionTax(o);
         big(a.total);
-        const rateTxt = a.heavy ? `다주택 중과 <b>${a.heavy}%</b>가 적용돼요.` : `세율은 <b>${U.pct(a.rate, 4)}</b>예요.`;
-        U.say($('rs'), `${rateTxt} 집값의 <b>${U.pct(o.price ? a.total / o.price * 100 : 0, 2)}</b>를 세금으로 내요.` + (a.relief ? `<br>생애최초 감면으로 <b>${U.short(a.relief)}</b> 줄었어요.` : ''), a.heavy ? 'w' : (a.relief ? 'g' : ''));
+        const rateTxt = a.heavy ? `다주택 중과 <b>${a.heavy}%</b>가 적용됩니다.` : `세율은 <b>${U.pct(a.rate, 4)}</b>입니다.`;
+        U.say($('rs'), `${rateTxt} 집값의 <b>${U.pct(o.price ? a.total / o.price * 100 : 0, 2)}</b>를 세금으로 냅니다.` + (a.relief ? `<br>생애최초 감면으로 <b>${U.short(a.relief)}</b> 줄었습니다.` : ''), a.heavy ? 'w' : (a.relief ? 'g' : ''));
         U.stack($('rst'), [{ v: a.acqNet, c: C.c1 }, { v: a.eduTax, c: C.c2 }, { v: a.agriTax, c: C.c3 }]);
         U.lines($('rl'), [
           { k: '취득세', sub: U.pct(a.rate, 4), v: U.won(a.acq), c: C.c1 },
@@ -90,13 +90,13 @@
         const dep = U.money('price'), rent = U.money('rent');
         const f = JL.brokerageFee({ type, kind, price: dep, rent, etcRate: U.num('etcRate'), vat: U.chk('vat') });
         big(f.total);
-        U.say($('rs'), `${type === 'sale' ? '파는 사람과 사는 사람' : '집주인과 세입자'}이 <b>각각 최대 ${U.short(f.total)}</b>까지 내요.<br>이 금액은 상한이라 중개사와 협의해 낮출 수 있어요.`);
+        U.say($('rs'), `${type === 'sale' ? '파는 사람과 사는 사람' : '집주인과 세입자'}이 <b>각각 최대 ${U.short(f.total)}</b>까지 냅니다.<br>이 금액은 상한이라 중개사와 협의해 낮출 수 있습니다.`);
         $('rst').innerHTML = '';
         U.lines($('rl'), [
           type === 'monthly' ? { k: '거래 금액 계산', sub: f.how, v: U.kor(f.amount) } : { k: '거래 금액', v: U.kor(f.amount) },
           { k: '적용 구간', v: f.band },
           { k: '상한 요율', sub: f.cap ? `한도 ${U.won(f.cap)}` : '', v: U.pct(f.rate) },
-          { k: '중개보수', sub: f.capped ? '한도액이 적용됐어요' : '', v: U.won(f.fee) },
+          { k: '중개보수', sub: f.capped ? '한도액이 적용됐습니다' : '', v: U.won(f.fee) },
           f.vat ? { k: '부가세 10%', v: U.won(f.vat) } : null,
           { k: '한 사람이 낼 최대 금액', v: U.won(f.total), tot: true },
           { k: '양쪽 합계', v: U.won(f.total * 2) }
@@ -128,8 +128,8 @@
         const r = JL.loanLimit({ price, income: inc, existing: ex, rate, years, ltv, stress: st, dsr, cap: JL.REGIONS[region].cap, roomDeduct });
         const lim = Math.floor(r.limit / 1e6) * 1e6;
         big(lim);
-        if (lim <= 0) U.say($('rs'), ltv === 0 ? '이 조건에서는 <b>주택담보대출을 받을 수 없어요</b> (LTV 0%).' : '소득 대비 기존 대출이 많아 <b>추가 대출이 어려워요</b>.', 'b');
-        else U.say($('rs'), `<b>${r.bind.name}</b>에서 한도가 정해져요.<br>집값의 <b>${U.pct(r.limit / price * 100, 0)}</b>를 빌릴 수 있고, 나머지 <b>${U.short(Math.max(0, price - lim))}</b>은 내 돈이 필요해요.`);
+        if (lim <= 0) U.say($('rs'), ltv === 0 ? '이 조건에서는 <b>주택담보대출을 받을 수 없습니다</b> (LTV 0%).' : '소득 대비 기존 대출이 많아 <b>추가 대출이 어렵습니다</b>.', 'b');
+        else U.say($('rs'), `<b>${r.bind.name}</b>에서 한도가 정해집니다.<br>집값의 <b>${U.pct(r.limit / price * 100, 0)}</b>를 빌릴 수 있고, 나머지 <b>${U.short(Math.max(0, price - lim))}</b>은 내 돈이 필요합니다.`);
         U.stack($('rst'), [{ v: lim, c: C.c1 }, { v: Math.max(0, price - lim), c: C.c5 }]);
         U.lines($('rl'), r.items.map(i => ({ k: (i === r.bind ? '● ' : '') + i.name, sub: i.key === 'ltv' ? `집값 × ${ltv}%${roomDeduct ? ` − 방공제 ${U.short(roomDeduct)}` : ''}` : i.key === 'dsr' ? `심사 금리 ${U.pct(rate + st)} 기준` : (isFinite(i.v) ? '수도권·규제지역 주담대 상한' : '지방은 상한 없음'), v: isFinite(i.v) ? U.short(i.v) : '없음', c: i === r.bind ? C.c1 : null })));
         const mp = JL.pmt(lim, rate, r.months);
@@ -153,14 +153,14 @@
         const all = {}; Object.keys(NAME).forEach(k => all[k] = JL.loanSchedule(P, r, n, k, g));
         const cur = all[m], rows = cur.rows, gi = Math.min(rows.length - 1, Math.max(0, Math.floor(g)));
         $('rh').textContent = (g > 0 ? '거치 후 ' : '') + '첫 달 낼 돈 · ' + NAME[m];
-        $('rb').textContent = U.won(rows[gi].pay); $('rk').textContent = m === 'equal' ? `마지막 달 ${U.won(rows[rows.length - 1].pay)}까지 줄어요` : m === 'bullet' ? `마지막 달 원금 ${U.short(P)} 한꺼번에` : '매달 같은 금액'; U.mini(U.won(rows[gi].pay));
-        U.say($('rs'), `${U.num('years')}년 동안 이자로 <b>${U.short(cur.totalInterest)}</b>을 내요.<br>빌린 돈의 <b>${U.pct(P ? cur.totalInterest / P * 100 : 0, 0)}</b>예요.`);
+        $('rb').textContent = U.won(rows[gi].pay); $('rk').textContent = m === 'equal' ? `마지막 달 ${U.won(rows[rows.length - 1].pay)}까지 줄어듭니다` : m === 'bullet' ? `마지막 달 원금 ${U.short(P)} 한꺼번에` : '매달 같은 금액'; U.mini(U.won(rows[gi].pay));
+        U.say($('rs'), `${U.num('years')}년 동안 이자로 <b>${U.short(cur.totalInterest)}</b>을 냅니다.<br>빌린 돈의 <b>${U.pct(P ? cur.totalInterest / P * 100 : 0, 0)}</b>입니다.`);
         U.stack($('rst'), [{ v: P, c: C.c1 }, { v: cur.totalInterest, c: C.c2 }]);
         U.lines($('rl'), [{ k: '빌린 돈', v: U.won(P), c: C.c1 }, { k: '총 이자', v: U.won(cur.totalInterest), c: C.c2 }, { k: '총 갚을 돈', v: U.won(P + cur.totalInterest), tot: true }]);
         const best = Object.keys(all).reduce((a, b) => all[a].totalInterest <= all[b].totalInterest ? a : b);
         $('cmp').innerHTML = '<tr><th>방식</th><th>첫 달</th><th>총 이자</th></tr>' + Object.keys(NAME).map(k => `<tr${k === m ? ' class="hl"' : ''}><td>${NAME[k]}${k === best ? ' <span class="badge g">이자 최소</span>' : ''}</td><td>${U.won(all[k].rows[gi].pay)}</td><td>${U.short(all[k].totalInterest)}</td></tr>`).join('');
         const pre = Math.min(U.money('pre'), P), pf = JL.prepaymentFee(pre, U.num('prerate'), U.num('elapsed'), U.num('free'));
-        U.lines($('rl2'), [{ k: '중도상환수수료', sub: pf.left ? `${U.short(pre)} × ${U.num('prerate')}% × ${pf.left}/${U.num('free')}개월` : '면제 기간이 지났어요', v: U.won(pf.fee) }]);
+        U.lines($('rl2'), [{ k: '중도상환수수료', sub: pf.left ? `${U.short(pre)} × ${U.num('prerate')}% × ${pf.left}/${U.num('free')}개월` : '면제 기간이 지났습니다', v: U.won(pf.fee) }]);
         const mo = U.pct(r / 12, 4), mm = n - Math.min(Math.floor(g), n - 1);
         U.basis([
           m === 'annuity' ? { t: '<b>원리금균등</b> 월 납입액', f: `${U.kor(P)} × i ÷ (1 − (1 + i)^−${mm}),  i = ${U.pct(r)} ÷ 12 = ${mo}` }
@@ -184,18 +184,18 @@
       U.run(() => {
         const mode = U.seg('mode'); ['w-jeonse', 'w-keep'].forEach(i => show(i, mode === 'j2m')); ['w-dep', 'w-rentm'].forEach(i => show(i, mode === 'm2j'));
         const base = U.num('base'), legal = Math.min(10, base + 2), c = U.num('conv');
-        $('convh').innerHTML = c > legal + 1e-9 ? `<span style="color:var(--bad)">법정 상한 ${U.pct(legal)}보다 높아요 (계약 중·갱신 시 적용)</span>` : `법정 상한 ${U.pct(legal)} (기준금리 + 2%p)`;
+        $('convh').innerHTML = c > legal + 1e-9 ? `<span style="color:var(--bad)">법정 상한 ${U.pct(legal)}보다 높습니다 (계약 중·갱신 시 적용)</span>` : `법정 상한 ${U.pct(legal)} (기준금리 + 2%p)`;
         let jeonse, dep, rent, f;
         if (mode === 'j2m') {
           jeonse = U.money('jeonse'); dep = Math.min(U.money('keep'), jeonse); rent = JL.jeonseToMonthly(jeonse, dep, c);
           $('rh').textContent = '바꾼 뒤 월세'; $('rb').textContent = U.won(Math.round(rent / 100) * 100); $('rk').textContent = `보증금 ${U.kor(dep)}`; U.mini('월 ' + U.short(rent));
-          U.say($('rs'), `보증금 <b>${U.short(jeonse - dep)}</b>을 월세로 바꾸면<br>전환율 ${U.pct(c)} 기준 <b>매달 ${U.short(rent)}</b>이에요.`);
+          U.say($('rs'), `보증금 <b>${U.short(jeonse - dep)}</b>을 월세로 바꾸면<br>전환율 ${U.pct(c)} 기준 <b>매달 ${U.short(rent)}</b>입니다.`);
           U.lines($('rl'), [{ k: '월세로 바뀌는 보증금', v: U.kor(jeonse - dep) }, { k: '전환율', v: U.pct(c) }, { k: '법정 상한일 때 월세', sub: U.pct(legal), v: U.won(JL.jeonseToMonthly(jeonse, dep, legal)) }]);
           f = `(${U.kor(jeonse)} − ${U.kor(dep)}) × ${U.pct(c)} ÷ 12 = ${U.won(rent)}`;
         } else {
           dep = U.money('dep'); rent = U.money('rent'); jeonse = JL.monthlyToJeonse(dep, rent, c);
           $('rh').textContent = '같은 조건의 전세 보증금'; $('rb').textContent = U.short(jeonse); $('rk').textContent = U.won(jeonse); U.mini(U.short(jeonse));
-          U.say($('rs'), `보증금 ${U.short(dep)} + 월세 ${U.short(rent)}는<br>전환율 ${U.pct(c)} 기준 <b>전세 ${U.short(jeonse)}</b>과 같아요.`);
+          U.say($('rs'), `보증금 ${U.short(dep)} + 월세 ${U.short(rent)}는<br>전환율 ${U.pct(c)} 기준 <b>전세 ${U.short(jeonse)}</b>과 같습니다.`);
           U.lines($('rl'), [{ k: '월세를 보증금으로 바꾸면', v: U.kor(jeonse - dep) }, { k: '전환율', v: U.pct(c) }]);
           f = `${U.kor(dep)} + ${U.won(rent)} × 12 ÷ ${U.pct(c)} = ${U.kor(jeonse)}`;
         }
@@ -204,8 +204,8 @@
         const loan = Math.min(U.money('loan'), jeonse), lr = U.num('loanrate'), dr = U.num('deprate');
         const jc = loan * lr / 1200 + (jeonse - loan) * dr / 1200, mc = rent + dep * dr / 1200, cheap = jc <= mc ? 'j' : 'm';
         U.lines($('cmp'), [
-          { k: '전세로 살면' + (cheap === 'j' ? ' <span class="badge g">더 싸요</span>' : ''), sub: `대출이자 ${U.won(loan * lr / 1200)} + 내 돈 기회비용 ${U.won((jeonse - loan) * dr / 1200)}`, v: U.won(jc) },
-          { k: '월세로 살면' + (cheap === 'm' ? ' <span class="badge g">더 싸요</span>' : ''), sub: `월세 ${U.won(rent)} + 보증금 기회비용 ${U.won(dep * dr / 1200)}`, v: U.won(mc) },
+          { k: '전세로 살면' + (cheap === 'j' ? ' <span class="badge g">더 저렴</span>' : ''), sub: `대출이자 ${U.won(loan * lr / 1200)} + 내 돈 기회비용 ${U.won((jeonse - loan) * dr / 1200)}`, v: U.won(jc) },
+          { k: '월세로 살면' + (cheap === 'm' ? ' <span class="badge g">더 저렴</span>' : ''), sub: `월세 ${U.won(rent)} + 보증금 기회비용 ${U.won(dep * dr / 1200)}`, v: U.won(mc) },
           { k: '차이', v: `월 ${U.short(Math.abs(jc - mc))}`, tot: true }
         ]);
       });
@@ -220,7 +220,7 @@
         const label = !price ? '시세를 넣어 주세요' : ratio >= 80 ? '위험' : ratio >= 70 ? '주의' : '낮음';
         $('rb').innerHTML = price ? `${label} <small>${U.pct(ratio, 0)}</small>` : '-'; $('rb').style.color = tone === 'b' ? 'var(--bad)' : tone === 'w' ? 'var(--warn)' : tone === 'g' ? 'var(--good)' : '';
         $('rk').textContent = price ? '(앞선 빚 + 내 보증금) ÷ 집 시세' : ''; U.mini(price ? `${label} ${U.pct(ratio, 0)}` : '-');
-        U.say($('rs'), !price ? '집 시세를 넣으면 위험도를 계산해요.' : ratio >= 80 ? `집값의 <b>${U.pct(ratio, 0)}</b>가 이미 빚과 보증금이에요.<br>경매로 넘어가면 보증금을 <b>다 돌려받지 못할 수 있어요</b>. 전세보증보험 가입이 되는지 꼭 확인하세요.` : ratio >= 70 ? `집값의 <b>${U.pct(ratio, 0)}</b>가 빚과 보증금이에요. 집값이 조금만 떨어져도 위험해질 수 있어요.` : `집값 대비 빚과 보증금이 <b>${U.pct(ratio, 0)}</b>로 여유가 있어요.`, tone);
+        U.say($('rs'), !price ? '집 시세를 넣으면 위험도를 계산합니다.' : ratio >= 80 ? `집값의 <b>${U.pct(ratio, 0)}</b>가 이미 빚과 보증금입니다.<br>경매로 넘어가면 보증금을 <b>다 돌려받지 못할 수 있습니다</b>. 전세보증보험 가입이 되는지 꼭 확인하세요.` : ratio >= 70 ? `집값의 <b>${U.pct(ratio, 0)}</b>가 빚과 보증금입니다. 집값이 조금만 떨어져도 위험해질 수 있습니다.` : `집값 대비 빚과 보증금이 <b>${U.pct(ratio, 0)}</b>로 여유가 있습니다.`, tone);
         U.stack($('rst'), [{ v: senior, c: C.c2 }, { v: dep, c: C.c1 }, { v: Math.max(0, price - senior - dep), c: C.c5 }]);
         const st = JL.smallTenant(U.seg('region'), dep), rep = JL.leaseReport(dep, rent);
         U.lines($('rl'), [{ k: '앞선 빚', v: U.short(senior), c: C.c2 }, { k: '내 보증금', v: U.short(dep), c: C.c1 }, { k: '남는 여유', v: U.short(Math.max(0, price - senior - dep)), c: C.c5 }]);
@@ -248,8 +248,8 @@
         const amt = U.money('amount'), prior = U.money('prior');
         const r = JL.giftTax({ amount: amt, prior, relation: rel, marriage: U.chk('marriage'), skip: U.chk('skip'), report: U.chk('report') });
         big(r.tax);
-        if (!r.tax) U.say($('rs'), `${REL[rel]}에게 <b>${U.short(r.deduct)}</b>까지는 세금이 없어요.` + (r.freeLeft > amt ? `<br>10년 안에 <b>${U.short(r.freeLeft - amt)}</b> 더 줘도 세금이 없어요.` : ''), 'g');
-        else U.say($('rs'), `${REL[rel]}에게 ${U.short(amt)}을 주면 <b>${U.short(r.tax)}</b>을 세금으로 내요 (받는 사람이 내요).<br>세금 없이 줄 수 있는 한도는 10년에 <b>${U.short(JL.GIFT_DEDUCT[rel] + r.marriage)}</b>이에요.`, r.surRate ? 'w' : '');
+        if (!r.tax) U.say($('rs'), `${REL[rel]}에게 <b>${U.short(r.deduct)}</b>까지는 세금이 없습니다.` + (r.freeLeft > amt ? `<br>10년 안에 <b>${U.short(r.freeLeft - amt)}</b> 더 줘도 세금이 없습니다.` : ''), 'g');
+        else U.say($('rs'), `${REL[rel]}에게 ${U.short(amt)}을 주면 <b>${U.short(r.tax)}</b>을 세금으로 냅니다 (받는 사람이 냅니다).<br>세금 없이 줄 수 있는 한도는 10년에 <b>${U.short(JL.GIFT_DEDUCT[rel] + r.marriage)}</b>입니다.`, r.surRate ? 'w' : '');
         U.stack($('rst'), [{ v: r.tax, c: C.c2 }, { v: Math.max(0, amt - r.tax), c: C.c3 }]);
         U.lines($('rl'), [
           prior ? { k: '10년 합산 증여액', sub: `이번 ${U.short(amt)} + 이전 ${U.short(prior)}`, v: U.won(r.total) } : { k: '증여 금액', v: U.won(r.total) },
@@ -298,15 +298,15 @@
         big(r.limit);
         const prod = (buy ? '디딤돌 ' : '버팀목 ') + r.name.replace(/ \(.*\)/, '');
         const ro = w => { const c = w.charCodeAt(w.length - 1), j = (c - 0xAC00) % 28; return w + (c < 0xAC00 || c > 0xD7A3 || (j && j !== 8) ? '으로' : '로'); };
-        if (!r.ok) U.say($('rs'), `<b>${prod}</b> 조건에 맞지 않아요.<br>${r.issues.join('<br>')}`, 'w');
-        else U.say($('rs'), `<b>${ro(prod)}</b> 최대 <b>${U.short(r.limit)}</b>을 연 ${r.rate.toFixed(2)}%에 받을 수 있어요.<br>` + (buy ? `${r.years}년 원리금균등으로 갚으면 매달 <b>${U.short(r.monthly)}</b>이에요.` : `매달 이자 <b>${U.short(r.monthly)}</b>을 내요 (2년 만기, 연장 가능).`) + (buy ? '' : !r.tableRate && !touched ? '<br>이 유형은 금리 구간이 여러 개라 은행에서 안내받은 금리를 넣어 주세요.' : ''), 'g');
-        const rows = r.items.map(i => ({ k: i.name, v: U.won(i.v), c: i.key === r.bind.key && r.ok ? C.c1 : null, sub: i.key === r.bind.key && r.ok ? '이 기준이 한도를 정해요' : '' }));
+        if (!r.ok) U.say($('rs'), `<b>${prod}</b> 조건에 맞지 않습니다.<br>${r.issues.join('<br>')}`, 'w');
+        else U.say($('rs'), `<b>${ro(prod)}</b> 최대 <b>${U.short(r.limit)}</b>을 연 ${r.rate.toFixed(2)}%에 받을 수 있습니다.<br>` + (buy ? `${r.years}년 원리금균등으로 갚으면 매달 <b>${U.short(r.monthly)}</b>입니다.` : `매달 이자 <b>${U.short(r.monthly)}</b>을 냅니다 (2년 만기, 연장 가능).`) + (buy ? '' : !r.tableRate && !touched ? '<br>이 유형은 금리 구간이 여러 개라 은행에서 안내받은 금리를 넣어 주세요.' : ''), 'g');
+        const rows = r.items.map(i => ({ k: i.name, v: U.won(i.v), c: i.key === r.bind.key && r.ok ? C.c1 : null, sub: i.key === r.bind.key && r.ok ? '이 기준이 한도를 정합니다' : '' }));
         rows.push({ k: '적용 금리', sub: buy ? `기준 ${r.rateInfo.base}%${r.rateInfo.local ? ' − 지방 0.2' : ''}${r.rateInfo.pref ? ` − 우대 ${r.rateInfo.pref.toFixed(1)}` : ''}` : r.tableRate ? '소득·보증금 구간 기준' : '직접 입력', v: r.rate.toFixed(2) + '%' });
         rows.push({ k: buy ? '매달 갚는 돈' : '매달 내는 이자', v: U.won(r.monthly), tot: true });
         U.lines($('rl'), rows);
         const whole = buy ? U.money('price') : U.money('deposit');
         U.stack($('rst'), [{ v: r.limit, c: C.c1 }, { v: Math.max(0, whole - r.limit), c: C.c3 }]);
-        if (r.ok && whole > r.limit) $('rs').innerHTML += `<br>나머지 <b>${U.short(whole - r.limit)}</b>은 내 돈으로 마련해야 해요.`;
+        if (r.ok && whole > r.limit) $('rs').innerHTML += `<br>나머지 <b>${U.short(whole - r.limit)}</b>은 내 돈으로 마련해야 합니다.`;
         U.basis(buy ? [
           { t: `디딤돌 ${r.name}: 부부합산 소득 ${U.short(r.incCap)} 이하 · 집값 ${U.short(r.priceCap)} 이하 · 한도 ${U.short(r.cap)}` },
           { t: '한도', f: `min(${U.short(r.cap)}, 집값 × ${r.ltv}%, DTI 60% → ${U.short(r.items[2].v)})` },
@@ -327,7 +327,7 @@
         const lab = document.querySelector('label[for="amount"]'); if (lab) lab.lastChild.textContent = type === 'install' ? '매달 넣는 금액' : '맡기는 금액';
         const r = JL.savingsInterest({ type, amount: U.money('amount'), rate: U.num('rate'), months: U.num('months'), compound: U.seg('compound'), tax: U.seg('tax') });
         big(r.total);
-        U.say($('rs'), `${r.months}개월 뒤 <b>${U.short(r.total)}</b>을 받아요. 원금 ${U.short(r.principal)}에 이자 <b>${U.short(r.net)}</b>(세후)이 붙어요.` + (type === 'install' ? `<br>넣은 원금 대비 세후 <b>${(r.net / r.principal * 100).toFixed(2)}%</b> · 매달 넣은 돈 기준 세후 연 ${r.effective.toFixed(2)}%예요.` : `<br>세후 연 수익률 <b>${r.effective.toFixed(2)}%</b>예요.`), 'g');
+        U.say($('rs'), `${r.months}개월 뒤 <b>${U.short(r.total)}</b>을 받습니다. 원금 ${U.short(r.principal)}에 이자 <b>${U.short(r.net)}</b>(세후)이 붙습니다.` + (type === 'install' ? `<br>넣은 원금 대비 세후 <b>${(r.net / r.principal * 100).toFixed(2)}%</b> · 매달 넣은 돈 기준 세후 연 ${r.effective.toFixed(2)}%입니다.` : `<br>세후 연 수익률 <b>${r.effective.toFixed(2)}%</b>입니다.`), 'g');
         U.stack($('rst'), [{ v: r.principal, c: C.c3 }, { v: r.net, c: C.c1 }, { v: r.tax, c: C.c2 }]);
         U.lines($('rl'), [
           { k: '넣은 원금', sub: type === 'install' ? `${U.short(r.principal / r.months)} × ${r.months}개월` : '', v: U.won(r.principal), c: C.c3 },
@@ -353,8 +353,8 @@
         U.enable('skipMinor40', U.num('skipShare') > 0);
         big(r.tax);
         const free = r.personal + r.spouseDed + r.finDed + r.houseDed;
-        if (!r.tax) U.say($('rs'), `공제가 <b>${U.short(r.sum)}</b>이라 <b>상속세가 없어요</b>.` + (r.base > 0 ? '<br>과세표준이 아주 적어 내지 않아도 돼요(과세최저한 50만 원).' : ''), 'g');
-        else U.say($('rs'), `${U.short(estate)}을 물려받으면 <b>${U.short(r.tax)}</b>을 상속세로 내요.<br>공제 <b>${U.short(r.deduct)}</b>을 빼고 남은 ${U.short(r.base)}에 세금이 붙어요.` + (r.capped && r.prior ? '<br>사전증여가 있어 공제가 한도만큼 줄었어요.' : ''), r.capped && r.prior ? 'w' : '');
+        if (!r.tax) U.say($('rs'), `공제가 <b>${U.short(r.sum)}</b>이라 <b>상속세가 없습니다</b>.` + (r.base > 0 ? '<br>과세표준이 아주 적어 내지 않아도 됩니다(과세최저한 50만 원).' : ''), 'g');
+        else U.say($('rs'), `${U.short(estate)}을 물려받으면 <b>${U.short(r.tax)}</b>을 상속세로 냅니다.<br>공제 <b>${U.short(r.deduct)}</b>을 빼고 남은 ${U.short(r.base)}에 세금이 붙습니다.` + (r.capped && r.prior ? '<br>사전증여가 있어 공제가 한도만큼 줄었습니다.' : ''), r.capped && r.prior ? 'w' : '');
         U.stack($('rst'), [{ v: r.tax, c: C.c2 }, { v: Math.max(0, r.value - r.tax), c: C.c3 }]);
         U.lines($('rl'), [
           { k: '물려받는 재산', v: U.won(r.estate) },
@@ -393,8 +393,8 @@
         show('w-age', type === 'one'); show('w-hold', type === 'one'); show('w-live', type === 'one' && year === 2027);
         const r = JL.comprehensiveTax({ official: pub, type, age: U.seg('age'), hold: U.seg('hold'), year, live: U.chk('live'), lastTotal: U.money('lastTotal') });
         big(r.total);
-        if (!r.base) U.say($('rs'), `공시가격 합계가 <b>${U.short(r.deductBase)}</b> 이하라 <b>종부세 대상이 아니에요</b>.`, 'g');
-        else U.say($('rs'), `${r.year}년 12월 1~15일에 <b>${U.short(r.total)}</b>을 내요 (농어촌특별세 포함).` + (r.year === 2027 ? '<br>2027년분은 개정 내용을 반영한 어림값이에요.' : '') + (r.creditPct ? `<br>1주택 세액공제 <b>${r.creditPct}%</b>로 ${U.short(r.credit)} 줄었어요.` : ''), type === 'three' ? 'w' : '');
+        if (!r.base) U.say($('rs'), `공시가격 합계가 <b>${U.short(r.deductBase)}</b> 이하라 <b>종부세 대상이 아닙니다</b>.`, 'g');
+        else U.say($('rs'), `${r.year}년 12월 1~15일에 <b>${U.short(r.total)}</b>을 냅니다 (농어촌특별세 포함).` + (r.year === 2027 ? '<br>2027년분은 개정 내용을 반영한 어림값입니다.' : '') + (r.creditPct ? `<br>1주택 세액공제 <b>${r.creditPct}%</b>로 ${U.short(r.credit)} 줄었습니다.` : ''), type === 'three' ? 'w' : '');
         U.stack($('rst'), r.base ? [{ v: r.tax, c: C.c1 }, { v: r.agri, c: C.c2 }] : []);
         U.lines($('rl'), !r.base ? [{ k: '공제 금액', v: U.short(r.deductBase) }, { k: '종부세', v: '0원', tot: true }] : [
           { k: '과세표준', sub: `(공시가격 − ${U.short(r.deductBase)}) × ${r.ratio}%`, v: U.won(r.base) },
@@ -407,7 +407,7 @@
           { k: '합계', v: U.won(r.total), tot: true }
         ]);
         const bk = r.bracket;
-        U.basis(!r.base ? [{ law: '종합부동산세법', art: '제8조', t: `공제 금액 ${U.short(r.deductBase)} 이하는 과세하지 않아요` }] : [
+        U.basis(!r.base ? [{ law: '종합부동산세법', art: '제8조', t: `공제 금액 ${U.short(r.deductBase)} 이하는 과세하지 않습니다` }] : [
           { law: '종합부동산세법', art: '제8조', t: '과세표준', f: `(${U.kor(pub)} − ${U.kor(r.deductBase)}) × ${r.ratio}% = ${U.won(r.base)}` },
           { law: '종합부동산세법', art: '제9조', t: type === 'three' ? '세율 (3주택 이상)' : '세율', f: bk.from ? `${U.won(bk.fixed)} + (${U.won(r.base)} − ${U.won(bk.from)}) × ${bk.rate}% = ${U.won(r.calc)}` : `${U.won(r.base)} × ${bk.rate}% = ${U.won(r.calc)}` },
           { law: '종합부동산세법 시행령', art: '제4조의3', t: '재산세 공제 (표준세율로 어림)', f: `${U.won(r.base)} × ${type === 'one' ? 45 : 60}% × 0.4% = ${U.won(r.propCredit)}` },
@@ -422,7 +422,7 @@
       U.run(() => {
         const pub = U.money('official'), r = JL.propertyTax({ official: pub, oneHouse: U.chk('one'), urban: U.chk('urban'), lastBase: U.money('lastBase') });
         big(r.total);
-        U.say($('rs'), r.split ? `<b>7월에 ${U.short(r.total / 2)}</b>, <b>9월에 ${U.short(r.total / 2)}</b>씩 나눠 내요.` : `20만 원 이하라 <b>7월에 한 번</b> 내요.`, r.special ? 'g' : '');
+        U.say($('rs'), r.split ? `<b>7월에 ${U.short(r.total / 2)}</b>, <b>9월에 ${U.short(r.total / 2)}</b>씩 나눠 냅니다.` : `20만 원 이하라 <b>7월에 한 번</b> 냅니다.`, r.special ? 'g' : '');
         U.stack($('rst'), [{ v: r.tax, c: C.c1 }, { v: r.urban, c: C.c2 }, { v: r.edu, c: C.c3 }]);
         U.lines($('rl'), [
           { k: '과세표준', sub: r.baseCapped ? `상한 적용: 작년 × 105% (원래 ${U.short(r.rawBase)})` : `공시가격 × ${r.ratio}%`, v: U.won(r.base) },
@@ -449,9 +449,9 @@
         const year = +U.seg('year'); show('w-year', mode.startsWith('heavy'));
         const r = JL.capitalGainsTax({ sell, buy: U.money('buy'), cost: U.money('cost'), hold, live: U.num('live'), mode, boughtInAdjusted: U.chk('adjBuy'), year });
         big(r.total);
-        if (r.gain <= 0) U.say($('rs'), '판 가격이 산 가격보다 낮아 <b>양도차익이 없어요</b>. 세금이 없어요.', 'g');
-        else if (r.exempt) U.say($('rs'), '1세대 1주택 요건을 채웠고 12억 원 이하라 <b>세금이 없어요</b> (비과세).', 'g');
-        else U.say($('rs'), `양도차익 ${U.short(r.gain)} 중 <b>${U.short(r.total)}</b>을 세금으로 내요.` + (r.notes.length ? `<br>${r.notes.join(' ')}` : '') + (mode.startsWith('heavy') ? `<br>${year}년 양도 기준 중과 +${r.heavyAdd}%p · 장기보유특별공제는 받을 수 없어요.` : ''), mode.startsWith('heavy') ? 'w' : '');
+        if (r.gain <= 0) U.say($('rs'), '판 가격이 산 가격보다 낮아 <b>양도차익이 없습니다</b>. 세금이 없습니다.', 'g');
+        else if (r.exempt) U.say($('rs'), '1세대 1주택 요건을 채웠고 12억 원 이하라 <b>세금이 없습니다</b> (비과세).', 'g');
+        else U.say($('rs'), `양도차익 ${U.short(r.gain)} 중 <b>${U.short(r.total)}</b>을 세금으로 냅니다.` + (r.notes.length ? `<br>${r.notes.join(' ')}` : '') + (mode.startsWith('heavy') ? `<br>${year}년 양도 기준 중과 +${r.heavyAdd}%p · 장기보유특별공제는 받을 수 없습니다.` : ''), mode.startsWith('heavy') ? 'w' : '');
         U.stack($('rst'), r.gain > 0 ? [{ v: r.total, c: C.c2 }, { v: r.gain - r.total, c: C.c3 }] : []);
         U.lines($('rl'), r.gain <= 0 || r.exempt ? [{ k: '양도차익', v: U.won(Math.max(0, r.gain)) }, { k: '세금', v: '0원', tot: true }] : [
           { k: '양도차익', sub: '판 가격 − 산 가격 − 필요경비', v: U.won(r.gain) },
@@ -485,7 +485,7 @@
         const acc = Math.min(17, a + sp), tot = h + f + acc;
         $('rb').innerHTML = `${tot}<small>점 / 84</small>`; $('rk').textContent = ''; U.mini(tot + '점');
         const left = [[32 - h, '무주택 기간'], [35 - f, '부양가족'], [17 - acc, '통장 기간']].sort((x, y) => y[0] - x[0])[0];
-        U.say($('rs'), left[0] > 0 ? `가장 많이 올릴 수 있는 항목은 <b>${left[1]}</b>(최대 +${left[0]}점)이에요.` : '모든 항목이 만점이에요!', tot >= 60 ? 'g' : '');
+        U.say($('rs'), left[0] > 0 ? `가장 많이 올릴 수 있는 항목은 <b>${left[1]}</b>(최대 +${left[0]}점)입니다.` : '모든 항목이 만점입니다!', tot >= 60 ? 'g' : '');
         U.stack($('rst'), [{ v: h, c: C.c1 }, { v: f, c: C.c3 }, { v: acc, c: C.c2 }, { v: 84 - tot, c: '#edf0f5' }]);
         U.lines($('rl'), [{ k: '무주택 기간', v: `${h} / 32점`, c: C.c1 }, { k: '부양가족 수', v: `${f} / 35점`, c: C.c3 }, { k: '청약통장 가입 기간', sub: sp ? `배우자 +${sp}점 포함` : '', v: `${acc} / 17점`, c: C.c2 }, { k: '합계', v: `${tot} / 84점`, tot: true }]);
         U.basis([{ law: '주택공급에 관한 규칙', art: '제28조', t: '[별표 1] 가점제 적용기준', f: `무주택 ${h} + 부양가족 ${f} + 통장 ${acc} = ${tot}점` }]);
@@ -501,7 +501,7 @@
       U.run(() => {
         const a = U.num('m2'), py = a / JL.PY;
         $('rb').innerHTML = `${py.toFixed(2)}<small>평</small>`; $('rk').textContent = `${a.toLocaleString('ko-KR')}㎡`; U.mini(py.toFixed(1) + '평');
-        U.say($('rs'), `${a.toLocaleString('ko-KR')}㎡는 약 <b>${py.toFixed(1)}평</b>이에요.`);
+        U.say($('rs'), `${a.toLocaleString('ko-KR')}㎡는 약 <b>${py.toFixed(1)}평</b>입니다.`);
         $('rst').innerHTML = ''; $('rl').innerHTML = '';
         U.basis([{ law: '계량에 관한 법률', art: '제6조', t: '법정 단위는 ㎡ · 1평 = 400/121㎡', f: `${a.toLocaleString('ko-KR')}㎡ ÷ 3.3058 = ${py.toFixed(2)}평` }]);
       });

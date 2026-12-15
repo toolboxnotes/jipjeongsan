@@ -32,7 +32,7 @@ export const CALCS = {
 };
 
 export const GROUPS = [
-  { id: 'top', title: '많이 찾는 계산기', desc: '검색이 많은 순서예요', items: ['loan-interest', 'loan-limit', 'capital-gains-tax', 'acquisition-tax', 'area', 'buy-cost'] },
+  { id: 'top', title: '많이 찾는 계산기', desc: '검색이 많은 순서입니다', items: ['loan-interest', 'loan-limit', 'capital-gains-tax', 'acquisition-tax', 'area', 'buy-cost'] },
   { id: 'deal', title: '계약할 때', desc: '복비·전세·월세', items: ['brokerage-fee', 'deposit-protection', 'rent-conversion'] },
   { id: 'fund', title: '대출 · 저축', desc: '정책대출·예적금', items: ['policy-loan', 'savings-interest'] },
   { id: 'etc', title: '세금 · 청약', desc: '증여·상속·보유세·청약', items: ['gift-tax', 'inheritance-tax', 'comprehensive-tax', 'property-tax', 'cheongyak-score'] }

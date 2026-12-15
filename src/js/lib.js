@@ -173,8 +173,8 @@
       { key: 'dti', name: '소득 기준 (DTI 60%)', v: floor(dtiLimit) }
     ];
     const issues = [];
-    if (inc > incCap) issues.push(`부부합산 연소득 ${(incCap / 1e4).toLocaleString('ko-KR')}만 원 이하만 받을 수 있어요`);
-    if (price > priceCap) issues.push(`집값(평가액) ${priceCap / 1e8}억 원 이하만 받을 수 있어요`);
+    if (inc > incCap) issues.push(`부부합산 연소득 ${(incCap / 1e4).toLocaleString('ko-KR')}만 원 이하만 받을 수 있습니다`);
+    if (price > priceCap) issues.push(`집값(평가액) ${priceCap / 1e8}억 원 이하만 받을 수 있습니다`);
     const ok = !issues.length;
     const limit = ok ? max(0, min(...items.map(i => i.v))) : 0;
     const bind = items.reduce((a, b) => (b.v < a.v ? b : a));
@@ -197,8 +197,8 @@
     if (tableRate !== null && ri) tableRate = round((tableRate - 0.2) * 100) / 100;
     const rate = +o.rate > 0 ? +o.rate : tableRate || 0;
     const issues = [];
-    if (inc > incCap) issues.push(`연소득 ${(incCap / 1e4).toLocaleString('ko-KR')}만 원 이하만 받을 수 있어요`);
-    if (dep > b.dep[ri]) issues.push(`보증금 ${b.dep[ri] / 1e8}억 원 이하 집만 받을 수 있어요`);
+    if (inc > incCap) issues.push(`연소득 ${(incCap / 1e4).toLocaleString('ko-KR')}만 원 이하만 받을 수 있습니다`);
+    if (dep > b.dep[ri]) issues.push(`보증금 ${b.dep[ri] / 1e8}억 원 이하 집만 받을 수 있습니다`);
     const items = [{ key: 'cap', name: `${b.name} 한도`, v: cap }, { key: 'ratio', name: `보증금 × ${b.ratio}%`, v: floor(dep * b.ratio / 100) }];
     const ok = !issues.length, limit = ok ? min(...items.map(i => i.v)) : 0;
     const bind = items.reduce((a, c) => (c.v < a.v ? c : a));
@@ -226,7 +226,7 @@
     let oneOk = false;
     if (mode === 'one') {
       oneOk = hold >= 2 && (!o.boughtInAdjusted || live >= 2);
-      if (!oneOk) notes.push(hold < 2 ? '2년 이상 보유해야 비과세가 돼요.' : '취득 당시 조정대상지역이면 2년 이상 살아야 비과세가 돼요.');
+      if (!oneOk) notes.push(hold < 2 ? '2년 이상 보유해야 비과세가 됩니다.' : '취득 당시 조정대상지역이면 2년 이상 살아야 비과세가 됩니다.');
       if (oneOk && sell <= 12 * EOK) { res.exempt = true; res.rateText = '1세대 1주택 비과세'; return res; }
       if (oneOk) taxable = gain * (sell - 12 * EOK) / sell;
     }
