@@ -268,6 +268,55 @@
       });
     },
 
+    /* ---------------- 정책대출 ---------------- */
+    'policy-loan'() {
+      let touched = U.restored;
+      $('rate').addEventListener('input', () => touched = true);
+      let last = '';
+      U.run(() => {
+        const mode = U.seg('mode'), buy = mode === 'buy';
+        ['w-dtype', 'w-price', 'w-years', 'w-kids'].forEach(i => show(i, buy)); ['w-btype', 'w-deposit'].forEach(i => show(i, !buy));
+        const dtype = U.seg('dtype'), btype = U.seg('btype');
+        U.enable('dual', buy ? dtype === 'newborn' : btype === 'newborn'); U.enable('single', buy && !['newborn', 'newlywed'].includes(dtype));
+        U.enable('under25', !buy && btype === 'youth'); U.enable('married', !buy && btype === 'youth');
+        const key = [mode, dtype, btype].join('/'); if (key !== last) { if (last) touched = false; last = key; }
+        const base = { income: U.money('income'), region: U.seg('region'), dual: U.chk('dual') };
+        let r;
+        if (buy) {
+          const o = { ...base, type: dtype, price: U.money('price'), years: +U.seg('years'), kids: +U.seg('kids'), extra: U.num('extra'), single: U.chk('single') };
+          if (!touched) $('rate').value = JL.didimRate(o).rate.toFixed(2);
+          r = JL.didimdol({ ...o, rate: U.num('rate') });
+        } else {
+          const o = { ...base, type: btype, deposit: U.money('deposit'), under25: U.chk('under25'), married: U.chk('married') };
+          const auto = JL.beotimmok(o).tableRate;
+          if (!touched) $('rate').value = (auto || (btype === 'newborn' ? 2.5 : 3.0)).toFixed(2);
+          r = JL.beotimmok({ ...o, rate: U.num('rate') });
+        }
+        big(r.limit);
+        const prod = (buy ? '디딤돌 ' : '버팀목 ') + r.name.replace(/ \(.*\)/, '');
+        const ro = w => { const c = w.charCodeAt(w.length - 1), j = (c - 0xAC00) % 28; return w + (c < 0xAC00 || c > 0xD7A3 || (j && j !== 8) ? '으로' : '로'); };
+        if (!r.ok) U.say($('rs'), `<b>${prod}</b> 조건에 맞지 않아요.<br>${r.issues.join('<br>')}`, 'w');
+        else U.say($('rs'), `<b>${ro(prod)}</b> 최대 <b>${U.short(r.limit)}</b>을 연 ${r.rate.toFixed(2)}%에 받을 수 있어요.<br>` + (buy ? `${r.years}년 원리금균등으로 갚으면 매달 <b>${U.short(r.monthly)}</b>이에요.` : `매달 이자 <b>${U.short(r.monthly)}</b>을 내요 (2년 만기, 연장 가능).`) + (buy ? '' : !r.tableRate && !touched ? '<br>이 유형은 금리 구간이 여러 개라 은행에서 안내받은 금리를 넣어 주세요.' : ''), 'g');
+        const rows = r.items.map(i => ({ k: i.name, v: U.won(i.v), c: i.key === r.bind.key && r.ok ? C.c1 : null, sub: i.key === r.bind.key && r.ok ? '이 기준이 한도를 정해요' : '' }));
+        rows.push({ k: '적용 금리', sub: buy ? `기준 ${r.rateInfo.base}%${r.rateInfo.local ? ' − 지방 0.2' : ''}${r.rateInfo.pref ? ` − 우대 ${r.rateInfo.pref.toFixed(1)}` : ''}` : r.tableRate ? '소득·보증금 구간 기준' : '직접 입력', v: r.rate.toFixed(2) + '%' });
+        rows.push({ k: buy ? '매달 갚는 돈' : '매달 내는 이자', v: U.won(r.monthly), tot: true });
+        U.lines($('rl'), rows);
+        const whole = buy ? U.money('price') : U.money('deposit');
+        U.stack($('rst'), [{ v: r.limit, c: C.c1 }, { v: Math.max(0, whole - r.limit), c: C.c3 }]);
+        if (r.ok && whole > r.limit) $('rs').innerHTML += `<br>나머지 <b>${U.short(whole - r.limit)}</b>은 내 돈으로 마련해야 해요.`;
+        U.basis(buy ? [
+          { t: `디딤돌 ${r.name}: 부부합산 소득 ${U.short(r.incCap)} 이하 · 집값 ${U.short(r.priceCap)} 이하 · 한도 ${U.short(r.cap)}` },
+          { t: '한도', f: `min(${U.short(r.cap)}, 집값 × ${r.ltv}%, DTI 60% → ${U.short(r.items[2].v)})` },
+          { t: '금리', f: `소득·기간 구간 ${r.rateInfo.base}%${r.rateInfo.local ? ' − 지방 0.2%p' : ''} − 우대 ${r.rateInfo.pref.toFixed(1)}%p (상한 ${r.rateInfo.prefCap}%p, 하한 ${r.rateInfo.floorRate}%)` },
+          { t: '출처: 주택도시기금 상품 안내 (2025.6.28 한도 · 2025.3.24 금리, 2026년 12월 2차 자료로 확인)' }
+        ] : [
+          { t: `버팀목 ${r.name}: 소득 ${U.short(r.incCap)} 이하 · 보증금 ${U.short(r.depCap)} 이하 · 한도 ${U.short(r.cap)}` },
+          { t: '한도', f: `min(${U.short(r.cap)}, 보증금 × ${r.ratio}%)` },
+          { t: '출처: 주택도시기금 상품 안내 (2025.6.28 한도, 2026년 12월 2차 자료로 확인)' }
+        ]);
+      });
+    },
+
     /* ---------------- 예금·적금 이자 ---------------- */
     'savings-interest'() {
       U.run(() => {

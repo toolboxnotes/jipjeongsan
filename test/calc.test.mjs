@@ -75,3 +75,24 @@ t('월복리 예금은 단리보다 많고, 비과세·농특세 1.4%', () => {
   const a = J.savingsInterest({ amount: 1e7, rate: 3, months: 12, compound: 'monthly' }); assert.equal(a.interest, Math.floor(1e7 * (Math.pow(1.0025, 12) - 1))); assert.ok(a.interest > 300000);
   assert.equal(J.savingsInterest({ amount: 1e7, rate: 3, months: 12, tax: 'free' }).tax, 0); assert.equal(J.savingsInterest({ amount: 1e7, rate: 3, months: 12, tax: 'farm' }).tax, 4200);
 });
+t('디딤돌 생애최초 수도권 5억, 소득 5천만, 30년: 한도 2.4억, 금리 3.80−0.2=3.60%', () => {
+  const r = J.didimdol({ type: 'first', income: 5e7, price: 5e8, years: 30, region: 'metro' });
+  assert.equal(r.ltv, 70); assert.equal(r.limit, 2.4e8); assert.equal(r.rate, 3.6); assert.equal(r.bind.key, 'cap');
+});
+t('디딤돌 생애최초 지방 LTV 80%, 지방 금리 −0.2, 자녀 3명 우대 상한 0.7', () => {
+  const r = J.didimdol({ type: 'first', income: 3e7, price: 2.5e8, years: 20, region: 'local', kids: 3 });
+  assert.equal(r.ltv, 80); assert.equal(r.limit, 2e8); assert.equal(r.rate, Math.round((3.40 - 0.2 - 0.7) * 100) / 100);
+});
+t('디딤돌 소득·집값 초과면 0원, 신생아 맞벌이 2억까지', () => {
+  assert.equal(J.didimdol({ type: 'general', income: 6.5e7, price: 4e8 }).limit, 0);
+  assert.equal(J.didimdol({ type: 'general', income: 5e7, price: 5.5e8 }).ok, false);
+  const n = J.didimdol({ type: 'newborn', income: 1.6e8, dual: true, price: 8e8, years: 30 }); assert.equal(n.ok, true); assert.equal(n.limit, 4e8); assert.equal(n.rate, 4.15);
+});
+t('버팀목 신혼 수도권 보증금 3억, 소득 5천만: 한도 2.4억(80%), 금리 2.9%', () => {
+  const r = J.beotimmok({ type: 'newlywed', income: 5e7, deposit: 3e8 }); assert.equal(r.limit, 2.4e8); assert.equal(r.rate, 2.9); assert.equal(r.monthly, 580000);
+  assert.equal(J.beotimmok({ type: 'newlywed', income: 5e7, deposit: 3.5e8, region: 'local' }).ok, false);
+});
+t('버팀목 일반 수도권 한도 1.2억, 청년 25세 미만 1.2억', () => {
+  assert.equal(J.beotimmok({ type: 'general', income: 4e7, deposit: 2e8, rate: 3 }).limit, 1.2e8);
+  assert.equal(J.beotimmok({ type: 'youth', income: 3e7, deposit: 2e8, under25: true }).limit, 1.2e8);
+});

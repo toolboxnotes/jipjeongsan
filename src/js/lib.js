@@ -124,6 +124,83 @@
     return { limit, bind, items, room, monthly, months, realDsr: inc ? (monthly * 12 + ex) / inc * 100 : 0 };
   }
 
+  /* ---------- 정책대출 (주택도시기금 디딤돌·버팀목) ----------
+     기준: 2025.6.28 한도 축소(6·27 대책) 이후, 금리는 2025.3.24 고시 기준 (2차 자료로 확인, 기금 원문 확인 필요)
+     디딤돌 한도 = min(유형별 호당 한도, 집값 × LTV 70%(생애최초·지방 80%), DTI 60% 원리금 기준)
+     버팀목 한도 = min(유형별 호당 한도, 보증금 × 70%(일반) / 80%(청년·신혼·신생아)) */
+  const DIDIM = {
+    general:  { name: '일반', inc: 6e7, price: 5e8, cap: 2e8 },
+    first:    { name: '생애최초', inc: 7e7, price: 5e8, cap: 2.4e8, pref: 0.2 },
+    newlywed: { name: '신혼', inc: 8.5e7, price: 6e8, cap: 3.2e8, pref: 0.2 },
+    kids2:    { name: '2자녀 이상', inc: 7e7, price: 6e8, cap: 3.2e8 },
+    newborn:  { name: '신생아 특례', inc: 1.3e8, incDual: 2e8, price: 9e8, cap: 4e8 }
+  };
+  const DIDIM_RATE = [[2e7, [2.85, 2.95, 3.05, 3.10]], [4e7, [3.20, 3.30, 3.40, 3.45]], [7e7, [3.55, 3.65, 3.75, 3.80]], [8.5e7, [3.90, 4.00, 4.10, 4.15]]];
+  const NEWBORN_RATE = [[2e7, [1.80, 1.90, 2.00, 2.05]], [4e7, [2.15, 2.25, 2.35, 2.40]], [6e7, [2.40, 2.50, 2.60, 2.65]], [8.5e7, [2.65, 2.75, 2.85, 2.90]], [1e8, [2.90, 3.00, 3.10, 3.20]], [1.3e8, [3.20, 3.30, 3.40, 3.50]], [1.5e8, [3.50, 3.60, 3.70, 3.80]], [1.7e8, [3.85, 3.95, 4.05, 4.15]], [2e8, [4.20, 4.30, 4.40, 4.50]]];
+  const TERMS = [10, 15, 20, 30];
+  function didimRate(o) {
+    const type = DIDIM[o.type] ? o.type : 'general', inc = +o.income || 0, term = TERMS.includes(+o.years) ? +o.years : 30;
+    const table = type === 'newborn' ? NEWBORN_RATE : DIDIM_RATE;
+    const row = table.find(t => inc <= t[0]) || table[table.length - 1];
+    const base = row[1][TERMS.indexOf(term)];
+    const local = o.region === 'local' ? 0.2 : 0;
+    const kids = max(0, floor(+o.kids || 0));
+    const kidPref = type === 'newborn' ? 0 : kids >= 3 ? 0.7 : kids === 2 ? 0.5 : kids === 1 ? 0.3 : 0;
+    const prefCap = kids >= 3 ? 0.7 : 0.5;
+    const pref = min(prefCap, kidPref + (DIDIM[type].pref || 0) + max(0, +o.extra || 0));
+    const floorRate = type === 'newborn' ? 1.2 : 1.5;
+    const rate = max(floorRate, round((base - local - pref) * 100) / 100);
+    return { base, local, kidPref, pref, prefCap, floorRate, rate };
+  }
+  function didimdol(o) {
+    const type = DIDIM[o.type] ? o.type : 'general', d = DIDIM[type];
+    const inc = +o.income || 0, price = +o.price || 0, years = TERMS.includes(+o.years) ? +o.years : 30, local = o.region === 'local';
+    const single = !!o.single && type !== 'newborn' && type !== 'newlywed';
+    const incCap = type === 'newborn' && o.dual ? d.incDual : d.inc;
+    const priceCap = single ? 3e8 : d.price;
+    const cap = single ? (type === 'first' ? 2e8 : 1.5e8) : d.cap;
+    const ltv = type === 'first' && local ? 80 : 70;
+    const r = didimRate(o), rate = o.rate !== undefined && o.rate !== '' && +o.rate > 0 ? +o.rate : r.rate;
+    const months = years * 12;
+    const dtiLimit = inc > 0 ? pv(inc * 0.6 / 12, rate, months) : 0;
+    const items = [
+      { key: 'cap', name: `${d.name} 한도`, v: cap },
+      { key: 'ltv', name: `집값 × LTV ${ltv}%`, v: floor(price * ltv / 100) },
+      { key: 'dti', name: '소득 기준 (DTI 60%)', v: floor(dtiLimit) }
+    ];
+    const issues = [];
+    if (inc > incCap) issues.push(`부부합산 연소득 ${(incCap / 1e4).toLocaleString('ko-KR')}만 원 이하만 받을 수 있어요`);
+    if (price > priceCap) issues.push(`집값(평가액) ${priceCap / 1e8}억 원 이하만 받을 수 있어요`);
+    const ok = !issues.length;
+    const limit = ok ? max(0, min(...items.map(i => i.v))) : 0;
+    const bind = items.reduce((a, b) => (b.v < a.v ? b : a));
+    return { type, name: d.name, ok, issues, incCap, priceCap, cap, ltv, years, months, rateInfo: r, rate, items, bind, limit, monthly: pmt(limit, rate, months) };
+  }
+  const BEOTIM = {
+    general:  { name: '일반', inc: 5e7, dep: [3e8, 2e8], cap: [1.2e8, 0.8e8], ratio: 70 },
+    youth:    { name: '청년 (19~34세)', inc: 5e7, dep: [3e8, 3e8], cap: [1.5e8, 1.5e8], ratio: 80, rate: [[2e7, 2.2], [4e7, 2.5], [6e7, 2.9], [7.5e7, 3.3]] },
+    newlywed: { name: '신혼부부', inc: 7.5e7, dep: [4e8, 3e8], cap: [2.5e8, 1.6e8], ratio: 80, rate: [[2e7, [1.9, 2.0, 2.1, 2.2]], [4e7, [2.2, 2.3, 2.4, 2.5]], [6e7, [2.6, 2.7, 2.8, 2.9]], [7.5e7, [3.0, 3.1, 3.2, 3.3]]] },
+    newborn:  { name: '신생아 특례', inc: 1.3e8, incDual: 2e8, dep: [5e8, 4e8], cap: [2.4e8, 2.4e8], ratio: 80 }
+  };
+  function beotimmok(o) {
+    const type = BEOTIM[o.type] ? o.type : 'general', b = BEOTIM[type], ri = o.region === 'local' ? 1 : 0;
+    const inc = +o.income || 0, dep = +o.deposit || 0;
+    const incCap = type === 'newborn' && o.dual ? b.incDual : type === 'youth' && o.married ? 7.5e7 : b.inc;
+    let cap = b.cap[ri]; if (type === 'youth' && o.under25) cap = 1.2e8;
+    let tableRate = null;
+    if (type === 'newlywed') { const row = b.rate.find(t => inc <= t[0]) || b.rate[3]; const di = dep <= 5e7 ? 0 : dep <= 1e8 ? 1 : dep <= 1.5e8 ? 2 : 3; tableRate = row[1][di]; }
+    if (type === 'youth') tableRate = (b.rate.find(t => inc <= t[0]) || b.rate[3])[1];
+    if (tableRate !== null && ri) tableRate = round((tableRate - 0.2) * 100) / 100;
+    const rate = +o.rate > 0 ? +o.rate : tableRate || 0;
+    const issues = [];
+    if (inc > incCap) issues.push(`연소득 ${(incCap / 1e4).toLocaleString('ko-KR')}만 원 이하만 받을 수 있어요`);
+    if (dep > b.dep[ri]) issues.push(`보증금 ${b.dep[ri] / 1e8}억 원 이하 집만 받을 수 있어요`);
+    const items = [{ key: 'cap', name: `${b.name} 한도`, v: cap }, { key: 'ratio', name: `보증금 × ${b.ratio}%`, v: floor(dep * b.ratio / 100) }];
+    const ok = !issues.length, limit = ok ? min(...items.map(i => i.v)) : 0;
+    const bind = items.reduce((a, c) => (c.v < a.v ? c : a));
+    return { type, name: b.name, ok, issues, incCap, depCap: b.dep[ri], cap, ratio: b.ratio, tableRate, rate, items, bind, limit, monthly: floor(limit * rate / 100 / 12) };
+  }
+
   /* ---------- 양도소득세 (소득세법 제89·95·103·104조) ---------- */
   const BASIC = [[14e6, 6, 0], [5e7, 15, 126e4], [8.8e7, 24, 576e4], [1.5e8, 35, 1544e4], [3e8, 38, 1994e4], [5e8, 40, 2594e4], [10e8, 42, 3594e4], [Infinity, 45, 6594e4]];
   function basicTax(base, add) { if (base <= 0) return 0; const b = BASIC.find(t => base <= t[0]); return base * (b[1] + (add || 0)) / 100 - b[2]; }
@@ -332,6 +409,6 @@
 
   const PY = 400 / 121;
 
-  const api = { EOK, MAN, acquisitionTax, brokerageFee, SALE, LEASE, stampDuty, BOND_HOUSE, housingBond, REG_FEE, pmt, pv, loanSchedule, prepaymentFee, REGIONS, defaultLtv, loanCap, loanLimit, BASIC, basicTax, HEAVY_ADD, heavyAddFor, capitalGainsTax, propertyTax, GIFT_RATE, GIFT_DEDUCT, giftTax, financialDeduct, inheritanceTax, SAVE_TAX, savingsInterest, JB_GENERAL, JB_HEAVY, comprehensiveTax, SMALL_TENANT, smallTenant, leaseReport, scoreHome, scoreFamily, scoreAccount, jeonseToMonthly, monthlyToJeonse, PY };
+  const api = { EOK, MAN, acquisitionTax, brokerageFee, SALE, LEASE, stampDuty, BOND_HOUSE, housingBond, REG_FEE, pmt, pv, loanSchedule, prepaymentFee, REGIONS, defaultLtv, loanCap, loanLimit, BASIC, basicTax, HEAVY_ADD, heavyAddFor, capitalGainsTax, propertyTax, GIFT_RATE, GIFT_DEDUCT, giftTax, financialDeduct, inheritanceTax, SAVE_TAX, savingsInterest, DIDIM, DIDIM_RATE, NEWBORN_RATE, didimRate, didimdol, BEOTIM, beotimmok, JB_GENERAL, JB_HEAVY, comprehensiveTax, SMALL_TENANT, smallTenant, leaseReport, scoreHome, scoreFamily, scoreAccount, jeonseToMonthly, monthlyToJeonse, PY };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.JL = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
