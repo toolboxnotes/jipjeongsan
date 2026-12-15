@@ -49,3 +49,14 @@ t('종부세 2026년분 기본값 = 현행 (60%)', () => assert.equal(J.comprehe
 t('종부세 2027년분 실거주 1주택 14억 공제·70%', () => { const r = J.comprehensiveTax({ official: 18e8, type: 'one', year: 2027 }); assert.equal(r.deductBase, 14e8); assert.equal(r.base, 2.8e8); });
 t('종부세 2027년분 비거주 1주택 12억', () => assert.equal(J.comprehensiveTax({ official: 18e8, type: 'one', year: 2027, live: false }).deductBase, 12e8));
 t('종부세 2027년분 1주택 14억 이하 0원', () => assert.equal(J.comprehensiveTax({ official: 14e8, type: 'one', year: 2027 }).total, 0));
+
+// 상속세
+t('상속세 배우자+자녀 2, 10억 = 0원 (일괄 5억 + 배우자 최소 5억)', () => assert.equal(J.inheritanceTax({ estate: 10e8, spouse: true, children: 2 }).tax, 0));
+t('상속세 자녀 2만, 10억 = 과표 5억 → 9천만 × 97% = 8,730만', () => assert.equal(J.inheritanceTax({ estate: 10e8, children: 2 }).tax, 87300000));
+t('상속세 배우자+자녀 2, 20억: 배우자 법정상속분 1.5/3.5', () => { const r = J.inheritanceTax({ estate: 20e8, spouse: true, children: 2 }); assert.equal(r.spouseDed, Math.floor(20e8 * 1.5 / 3.5)); assert.equal(r.base, 20e8 - 5e8 - r.spouseDed); });
+t('상속세 배우자 공제 최대 30억', () => assert.equal(J.inheritanceTax({ estate: 100e8, spouse: true, children: 1 }).spouseDed, 30e8));
+t('상속세 자녀 5명이면 기초+인적 4.5억 < 일괄 5억, 7명이면 5.5억', () => { assert.equal(J.inheritanceTax({ estate: 10e8, children: 5 }).personal, 5e8); assert.equal(J.inheritanceTax({ estate: 10e8, children: 7 }).personal, 5.5e8); });
+t('상속세 배우자 단독 상속은 일괄공제 불가 (기초 2억)', () => assert.equal(J.inheritanceTax({ estate: 10e8, spouse: true }).personal, 2e8));
+t('금융재산 공제 구간', () => { assert.equal(J.financialDeduct(1.5e7), 1.5e7); assert.equal(J.financialDeduct(8e7), 2e7); assert.equal(J.financialDeduct(3e8), 6e7); assert.equal(J.financialDeduct(20e8), 2e8); });
+t('장례비 최소 500만·최대 1천만', () => { assert.equal(J.inheritanceTax({ estate: 10e8, children: 1, funeral: 0 }).funeral, 5e6); assert.equal(J.inheritanceTax({ estate: 10e8, children: 1, funeral: 3e7 }).funeral, 1e7); });
+t('상속세 공제 종합한도: 사전증여분은 공제 못 받음', () => { const r = J.inheritanceTax({ estate: 3e8, children: 1, prior: 4e8 }); assert.equal(r.limit, 3e8); assert.equal(r.base, 4e8); });

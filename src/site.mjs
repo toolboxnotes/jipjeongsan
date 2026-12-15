@@ -18,6 +18,7 @@ export const CALCS = {
   'rent-conversion':   { icon: '🔄', title: '전월세 전환', short: '전세 ↔ 월세 바꾸면 얼마?', ex: '전세 4억 → 보증금 1억 + 월 125만', k: '전월세 전환 전환율 월세 전세 비교 반전세' },
   'deposit-protection':{ icon: '🛡️', title: '내 보증금 안전 체크', short: '깡통전세·최우선변제·신고 대상', ex: '서울 1.5억 → 5,500만 원 우선 보호', k: '보증금 전세사기 전입신고 깡통전세 최우선변제 소액임차인 확정일자 임대차 신고' },
   'gift-tax':          { icon: '🎁', title: '증여세', short: '자녀·배우자에게 줄 때 세금', ex: '성인 자녀 1억 → 485만 원', k: '증여세 증여 자녀 배우자 혼인 출산 공제 세대생략 손주' },
+  'inheritance-tax':   { icon: '📜', title: '상속세', short: '부모님 재산 물려받을 때 세금', ex: '배우자·자녀 2명 10억 → 0원', k: '상속세 상속 유산 일괄공제 배우자공제 금융재산 동거주택 장례비 부모님 돌아가시면' },
   'comprehensive-tax': { icon: '🏛️', title: '종부세', short: '공시가격 합계로 12월 종부세', ex: '1주택 공시 18억 → 약 153만 원', k: '종부세 종합부동산세 보유세 공시가격 고령자 장기보유 세액공제' },
   'property-tax':      { icon: '📅', title: '재산세', short: '공시가격으로 7·9월 재산세', ex: '공시 5억 1주택 → 약 64만 원', k: '재산세 보유세 공시가격 공정시장가액비율 1주택 특례' },
   'capital-gains-tax': { icon: '💰', title: '양도세', short: '팔 때 세금 · 1주택 비과세 확인', ex: '15억 매도·10년 거주 → 약 150만 원', k: '양도세 양도소득세 비과세 12억 장기보유특별공제 중과' },
@@ -28,7 +29,7 @@ export const CALCS = {
 export const GROUPS = [
   { id: 'top', title: '많이 찾는 계산기', desc: '검색이 많은 순서예요', items: ['loan-interest', 'loan-limit', 'capital-gains-tax', 'acquisition-tax', 'area', 'buy-cost'] },
   { id: 'deal', title: '계약할 때', desc: '복비·전세·월세', items: ['brokerage-fee', 'deposit-protection', 'rent-conversion'] },
-  { id: 'etc', title: '세금 · 청약', desc: '증여·보유세·청약', items: ['gift-tax', 'comprehensive-tax', 'property-tax', 'cheongyak-score'] }
+  { id: 'etc', title: '세금 · 청약', desc: '증여·상속·보유세·청약', items: ['gift-tax', 'inheritance-tax', 'comprehensive-tax', 'property-tax', 'cheongyak-score'] }
 ];
 
 // 법률·제도 안내 목록

@@ -208,6 +208,48 @@
     return { total, deduct, marriage, base, calc: floor(calc), surRate, surcharge: floor(surcharge), paid: floor(paid), credit: floor(credit), tax, bracket, freeLeft: max(0, GIFT_DEDUCT[rel] + marriage - prior) };
   }
 
+  /* ---------- 상속세 (상속세 및 증여세법 제13·14·18~24·26·69조 / 2026년 현행) ----------
+     과세가액 = 상속재산 − 채무 − 장례비(500만~1,000만) + 10년(상속인)·5년(그 외) 안 사전증여
+     공제 = max(일괄 5억, 기초 2억 + 자녀 1인당 5천만) + 배우자(실제 받은 금액, 최소 5억·최대 min(법정상속분, 30억))
+          + 금융재산(2천만 이하 전액 / 1억 이하 2천만 / 초과 20%, 최대 2억) + 동거주택(최대 6억)
+     공제 종합한도 = 과세가액 − 사전증여재산. 세율은 증여세와 같은 10~50%, 신고세액공제 3% */
+  function financialDeduct(fin) {
+    const f = max(0, +fin || 0);
+    return f <= 2e7 ? f : f <= 1e8 ? 2e7 : min(2e8, floor(f * 0.2));
+  }
+  function inheritanceTax(o) {
+    const estate = +o.estate || 0, debt = +o.debt || 0, prior = +o.prior || 0, paidGift = +o.paidGift || 0;
+    const kids = max(0, floor(+o.children || 0)), parents = max(0, floor(+o.parents || 0)), spouse = !!o.spouse;
+    const funeral = o.funeral === undefined ? 0 : min(1e7, max(5e6, +o.funeral || 0));
+    const net = max(0, estate - debt - funeral);
+    const value = net + prior;                                         // 상속세 과세가액
+    // 인적공제: 배우자 혼자 상속하면 일괄공제 불가 (기초공제 2억 + 그 밖의 인적공제만)
+    const spouseAlone = spouse && kids === 0 && parents === 0;
+    const basic = 2e8 + kids * 5e7;
+    const personal = spouseAlone ? basic : max(5e8, basic);
+    const lump = !spouseAlone && personal === 5e8;
+    // 배우자 법정상속분: 배우자 1.5 : 자녀(없으면 부모) 각 1
+    const others = kids || parents;
+    const share = spouse ? 1.5 / (1.5 + others) : 0;
+    const spouseCap = spouse ? max(5e8, min(floor(net * share), 30e8)) : 0;
+    const spouseGet = +o.spouseGet || 0;
+    const spouseDed = !spouse ? 0 : spouseGet > 0 ? min(spouseCap, max(5e8, spouseGet)) : spouseCap;
+    const finDed = financialDeduct(o.financial);
+    const houseDed = o.cohabit ? min(6e8, max(0, +o.house || 0)) : 0;
+    const sum = personal + spouseDed + finDed + houseDed;
+    const limit = max(0, value - prior);                               // 공제 종합한도
+    const deduct = min(sum, limit);
+    const base = max(0, value - deduct);
+    const calc = base > 0 ? giftRateTax(base) : 0;
+    const bracket = base > 0 ? GIFT_RATE.find(t => base <= t[0]) : null;
+    const giftCredit = min(calc, paidGift);                            // 이미 낸 증여세 공제
+    const before = max(0, calc - giftCredit);
+    const credit = o.report !== false ? before * 0.03 : 0;
+    let tax = floor(max(0, before - credit) / 10) * 10;
+    if (tax < 5e5 && calc < 5e5) tax = 0;                              // 과세최저한 50만 원
+    return { estate, net, funeral, value, prior, personal, lump, spouseAlone, share, spouseCap, spouseDed, finDed, houseDed, sum, limit, deduct, capped: sum > limit, base, calc: floor(calc), bracket, giftCredit, credit: floor(credit), tax };
+  }
+
   /* ---------- 종합부동산세 (종합부동산세법 제8·9조, 시행령 제2조의4) ----------
      2026년분: 현행 (공제 12억/9억, 공정시장가액비율 60%)
      2027년분: 2026.12.2 개정 — 1세대 1주택 실거주 14억 / 비거주 12억, 공정시장가액비율 하한 70%(시행령 확정 전, 최소값으로 계산).
@@ -264,6 +306,6 @@
 
   const PY = 400 / 121;
 
-  const api = { EOK, MAN, acquisitionTax, brokerageFee, SALE, LEASE, stampDuty, BOND_HOUSE, housingBond, REG_FEE, pmt, pv, loanSchedule, prepaymentFee, REGIONS, defaultLtv, loanCap, loanLimit, BASIC, basicTax, HEAVY_ADD, heavyAddFor, capitalGainsTax, propertyTax, GIFT_RATE, GIFT_DEDUCT, giftTax, JB_GENERAL, JB_HEAVY, comprehensiveTax, SMALL_TENANT, smallTenant, leaseReport, scoreHome, scoreFamily, scoreAccount, jeonseToMonthly, monthlyToJeonse, PY };
+  const api = { EOK, MAN, acquisitionTax, brokerageFee, SALE, LEASE, stampDuty, BOND_HOUSE, housingBond, REG_FEE, pmt, pv, loanSchedule, prepaymentFee, REGIONS, defaultLtv, loanCap, loanLimit, BASIC, basicTax, HEAVY_ADD, heavyAddFor, capitalGainsTax, propertyTax, GIFT_RATE, GIFT_DEDUCT, giftTax, financialDeduct, inheritanceTax, JB_GENERAL, JB_HEAVY, comprehensiveTax, SMALL_TENANT, smallTenant, leaseReport, scoreHome, scoreFamily, scoreAccount, jeonseToMonthly, monthlyToJeonse, PY };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.JL = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
