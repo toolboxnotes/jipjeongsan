@@ -31,16 +31,18 @@
     const fromEnd = el.value.length - (el.selectionStart == null ? el.value.length : el.selectionStart);
     el.value = raw ? Number(raw).toLocaleString('ko-KR') : '';
     if (document.activeElement === el) { const p = Math.max(0, el.value.length - fromEnd); try { el.setSelectionRange(p, p); } catch (e) { } }
-    const k = $('[data-kor="' + el.id + '"]'); if (k) k.textContent = raw ? kor(Number(raw)) : '';
+    const k = $('[data-kor="' + el.id + '"]'); if (k) k.textContent = raw ? kor(Number(raw) * 1e4) : '';
   }
-  function setMoney(id, n) { const el = document.getElementById(id); if (!el) return; el.value = String(Math.max(0, Math.round(n))); fmtMoney(el); }
+  function setMoney(id, n) { const el = document.getElementById(id); if (!el) return; el.value = String(Math.max(0, Math.round(n / 1e4))); fmtMoney(el); }
 
   /* 링크로 공유: 입력값을 ?id=값 형태로 */
   function restore() {
     let n = 0;
     try {
-      new URLSearchParams(location.search).forEach((v, k) => {
+      const sp = new URLSearchParams(location.search), oldWon = !sp.has('u');
+      sp.forEach((v, k) => {
         const el = document.getElementById(k); if (!el) return;
+        if (oldWon && el.closest('.money')) { el.value = String(Math.round(num(v) / 1e4)); n++; return; }
         if (el.classList.contains('seg')) { if ($('button[data-v="' + CSS.escape(v) + '"]', el)) { U.setSeg(k, v); n++; } }
         else if (el.type === 'checkbox') { el.checked = v === '1'; n++; }
         else if (el.tagName === 'INPUT') { el.value = v.replace(/[^\d.\-]/g, ''); n++; }
@@ -49,7 +51,7 @@
     U.restored = n > 0;
   }
   function shareUrl() {
-    const p = new URLSearchParams();
+    const p = new URLSearchParams({ u: 'm' });
     $$('main input[id]').forEach(el => { if (el.id === 'q') return; if (el.type === 'checkbox') p.set(el.id, el.checked ? '1' : '0'); else p.set(el.id, el.value.replace(/[^\d.\-]/g, '')); });
     $$('main .seg[id]').forEach(el => p.set(el.id, el.dataset.value));
     return location.origin + location.pathname + '?' + p.toString();
@@ -71,7 +73,7 @@
   function init() {
     initShare();
     $$('.money input').forEach(el => { fmtMoney(el); el.addEventListener('input', () => fmtMoney(el)); el.addEventListener('focus', () => setTimeout(() => el.select(), 0)); });
-    $$('.cmenu').forEach(box => box.addEventListener('click', e => {
+    $$('.chips[data-for]').forEach(box => box.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return; const id = box.dataset.for, add = +b.dataset.add;
       setMoney(id, add ? U.money(id) + add : 0); fire(box);
     }));
@@ -140,7 +142,7 @@
 
   const U = {
     $, $$, kor, short, won, pct,
-    money: id => num((document.getElementById(id) || {}).value),
+    money: id => num((document.getElementById(id) || {}).value) * 1e4,
     num: id => num((document.getElementById(id) || {}).value),
     seg: id => (document.getElementById(id) || {}).dataset.value,
     setSeg(id, v) { const box = document.getElementById(id); if (!box) return; $$('button', box).forEach(b => b.classList.toggle('on', b.dataset.v === String(v))); box.dataset.value = String(v); },

@@ -115,7 +115,7 @@
         U.enable('first', owner === 'none');
         $('ltv').value = JL.defaultLtv(region, owner, U.chk('first'));
         $('stress').value = JL.stressFor(region, U.seg('ratetype'));
-        if (!U.chk('room')) return; $('roomded').value = { reg: 55000000, metro: 48000000, local: 28000000 }[region]; $('roomded').dispatchEvent(new Event('input', { bubbles: true }));
+        if (!U.chk('room')) return; U.setMoney('roomded', { reg: 55000000, metro: 48000000, local: 28000000 }[region]); $('roomded').dispatchEvent(new Event('input', { bubbles: true }));
       };
       ['region', 'owner', 'ratetype'].forEach(id => $(id).addEventListener('change', sync));
       $('first').addEventListener('change', sync); $('room').addEventListener('change', sync);
@@ -149,28 +149,28 @@
     'loan-interest'() {
       const NAME = { annuity: '원리금균등', equal: '원금균등', bullet: '만기일시' };
       U.run(() => {
-        const P = U.money('amt'), r = U.num('rate'), n = Math.max(1, Math.round(U.num('years') * 12)), g = U.num('grace'), m = U.seg('method');
+        const P = U.money('amt'), r = U.num('rate'), n = Math.max(1, Math.round(U.num('months'))), g = U.num('grace'), m = U.seg('method');
         const all = {}; Object.keys(NAME).forEach(k => all[k] = JL.loanSchedule(P, r, n, k, g));
         const cur = all[m], rows = cur.rows, gi = Math.min(rows.length - 1, Math.max(0, Math.floor(g)));
-        $('rh').textContent = (g > 0 ? '거치 후 ' : '') + '첫 달 낼 돈 · ' + NAME[m];
-        $('rb').textContent = U.won(rows[gi].pay); $('rk').textContent = m === 'equal' ? `마지막 달 ${U.won(rows[rows.length - 1].pay)}까지 줄어듭니다` : m === 'bullet' ? `마지막 달 원금 ${U.short(P)} 한꺼번에` : '매달 같은 금액'; U.mini(U.won(rows[gi].pay));
-        U.say($('rs'), `${U.num('years')}년 동안 이자로 <b>${U.short(cur.totalInterest)}</b>을 냅니다.<br>빌린 돈의 <b>${U.pct(P ? cur.totalInterest / P * 100 : 0, 0)}</b>입니다.`);
+        $('rh').textContent = (g > 0 ? '거치 후 ' : '') + '1회차 납부액 · ' + NAME[m];
+        $('rb').textContent = U.won(rows[gi].pay); $('rk').textContent = m === 'equal' ? `마지막 회차 ${U.won(rows[rows.length - 1].pay)}까지 줄어듭니다` : m === 'bullet' ? `마지막 회차에 원금 ${U.short(P)} 상환` : '매달 같은 금액'; U.mini(U.won(rows[gi].pay));
+        U.say($('rs'), `${n % 12 ? n + '개월' : n / 12 + '년(' + n + '개월)'} 동안 이자액은 <b>${U.short(cur.totalInterest)}</b>입니다.<br>대출 금액의 <b>${U.pct(P ? cur.totalInterest / P * 100 : 0, 0)}</b>입니다.`);
         U.stack($('rst'), [{ v: P, c: C.c1 }, { v: cur.totalInterest, c: C.c2 }]);
-        U.lines($('rl'), [{ k: '대출 원금', v: U.won(P), c: C.c1 }, { k: '총 이자', v: U.won(cur.totalInterest), c: C.c2 }, { k: '총 상환액', v: U.won(P + cur.totalInterest), tot: true }]);
+        U.lines($('rl'), [{ k: '대출 금액', v: U.won(P), c: C.c1 }, { k: '총 이자액', v: U.won(cur.totalInterest), c: C.c2 }, { k: '총 납부액', v: U.won(P + cur.totalInterest), tot: true }]);
         const best = Object.keys(all).reduce((a, b) => all[a].totalInterest <= all[b].totalInterest ? a : b);
-        $('cmp').innerHTML = '<tr><th>방식</th><th>첫 달</th><th>총 이자</th></tr>' + Object.keys(NAME).map(k => `<tr${k === m ? ' class="hl"' : ''}><td>${NAME[k]}${k === best ? ' <span class="badge g">이자 최소</span>' : ''}</td><td>${U.won(all[k].rows[gi].pay)}</td><td>${U.short(all[k].totalInterest)}</td></tr>`).join('');
+        $('cmp').innerHTML = '<tr><th>상환 방식</th><th>1회차 납부액</th><th>총 이자액</th></tr>' + Object.keys(NAME).map(k => `<tr${k === m ? ' class="hl"' : ''}><td>${NAME[k]}${k === best ? ' <span class="badge g">이자 최소</span>' : ''}</td><td>${U.won(all[k].rows[gi].pay)}</td><td>${U.short(all[k].totalInterest)}</td></tr>`).join('');
         const pre = Math.min(U.money('pre'), P), pf = JL.prepaymentFee(pre, U.num('prerate'), U.num('elapsed'), U.num('free'));
         U.lines($('rl2'), [{ k: '중도상환수수료', sub: pf.left ? `${U.short(pre)} × ${U.num('prerate')}% × ${pf.left}/${U.num('free')}개월` : '면제 기간이 지났습니다', v: U.won(pf.fee) }]);
         const mo = U.pct(r / 12, 4), mm = n - Math.min(Math.floor(g), n - 1);
         U.basis([
-          m === 'annuity' ? { t: '<b>원리금균등</b> 월 납입액', f: `${U.kor(P)} × i ÷ (1 − (1 + i)^−${mm}),  i = ${U.pct(r)} ÷ 12 = ${mo}` }
-            : m === 'equal' ? { t: '<b>원금균등</b> 월 납입액', f: `원금 ${U.kor(P)} ÷ ${mm} = ${U.won(P / mm)} + 남은 돈 × ${mo}` }
+          m === 'annuity' ? { t: '<b>원리금균등</b> 월 납부액', f: `${U.kor(P)} × i ÷ (1 − (1 + i)^−${mm}),  i = ${U.pct(r)} ÷ 12 = ${mo}` }
+            : m === 'equal' ? { t: '<b>원금균등</b> 월 납부액', f: `원금 ${U.kor(P)} ÷ ${mm} = ${U.won(P / mm)} + 남은 돈 × ${mo}` }
               : { t: '<b>만기일시</b> 월 이자', f: `${U.kor(P)} × ${mo} = ${U.won(P * r / 1200)}` },
           { law: '금융소비자 보호에 관한 법률 시행령', t: '중도상환수수료 (2025.1.13부터 실비 기준)', f: '미리 갚는 금액 × 수수료율 × 남은 면제 기간 ÷ 면제 기간' }
         ]);
         let h;
-        if (U.seg('view') === 'month') h = '<tr><th>회차</th><th>낼 돈</th><th>원금</th><th>이자</th><th>남은 돈</th></tr>' + rows.map(x => `<tr><td>${x.k}</td><td>${U.won(x.pay)}</td><td>${U.won(x.pr)}</td><td>${U.won(x.int)}</td><td>${U.won(x.bal)}</td></tr>`).join('');
-        else { h = '<tr><th>연차</th><th>1년 낼 돈</th><th>원금</th><th>이자</th><th>연말 남은 돈</th></tr>'; for (let y = 0; y * 12 < rows.length; y++) { const s = rows.slice(y * 12, y * 12 + 12), sum = f => s.reduce((a, b) => a + b[f], 0); h += `<tr><td>${y + 1}년</td><td>${U.won(sum('pay'))}</td><td>${U.won(sum('pr'))}</td><td>${U.won(sum('int'))}</td><td>${U.won(s[s.length - 1].bal)}</td></tr>`; } }
+        if (U.seg('view') === 'month') h = '<tr><th>회차</th><th>상환원금</th><th>이자액</th><th>납부액</th><th>잔액</th></tr>' + rows.map(x => `<tr><td>${x.k}회</td><td>${U.won(x.pr)}</td><td>${U.won(x.int)}</td><td>${U.won(x.pay)}</td><td>${U.won(x.bal)}</td></tr>`).join('');
+        else { h = '<tr><th>연차</th><th>상환원금</th><th>이자액</th><th>납부액</th><th>연말 잔액</th></tr>'; for (let y = 0; y * 12 < rows.length; y++) { const s = rows.slice(y * 12, y * 12 + 12), sum = f => s.reduce((a, b) => a + b[f], 0); h += `<tr><td>${y + 1}년</td><td>${U.won(sum('pr'))}</td><td>${U.won(sum('int'))}</td><td>${U.won(sum('pay'))}</td><td>${U.won(s[s.length - 1].bal)}</td></tr>`; } }
         $('sched').innerHTML = h;
       });
       $('view').addEventListener('click', () => setTimeout(() => $('amt').dispatchEvent(new Event('input', { bubbles: true })), 0));

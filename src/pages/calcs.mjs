@@ -128,16 +128,16 @@ ${sources([['금융위원회 「주택시장 안정화 대책」(10.15 대책, 2
 {
   slug: 'loan-interest', title: '대출이자 계산기 (원리금균등·원금균등)', h1: '대출 이자, 매달 얼마씩 낼까?',
   desc: '대출이자 계산기. 대출 금액·금리·기간을 넣으면 원리금균등, 원금균등, 만기일시 상환별 월 상환액과 총이자, 회차별 상환 스케줄을 바로 계산합니다.',
-  lead: '금액·금리·기간을 넣으면 <b>매달 낼 돈과 전체 이자</b>를 상환 방식별로 비교해 드립니다.',
+  lead: '대출 금액·연 이자율·대출 기간을 넣으면 <b>월 납부액과 총 이자액</b>을 상환 방식별로 비교해 드립니다.',
   inputs: money('amt', '대출 금액', { value: 300000000, n: 1, chips: [1e8, 1e7] })
-    + `<div class="row2">${numf('rate', '연 이자율', 4.2, '%', { n: 2, step: 0.01 })}${numf('years', '기간', 30, '년', { n: 3, step: 1, min: 1, max: 50 })}</div>`
+    + `<div class="row2">${numf('rate', '연 이자율', 4.2, '%', { n: 2, step: 0.01 })}${numf('months', '대출 기간', 360, '개월', { n: 3, step: 1, min: 1, max: 600, help: '30년 = 360개월' })}</div>`
     + seg('method', '상환 방식', [['annuity', '원리금균등', '매달 같은 금액'], ['equal', '원금균등', '처음 많고 점점 줄어'], ['bullet', '만기일시', '이자만 내다 마지막에']], 'annuity', { n: 4 })
     + more('거치 기간·중도상환수수료', numf('grace', '거치 기간 (이자만 내는 기간)', 0, '개월', { step: 1 })
       + money('pre', '중도상환 금액', { value: 50000000, chips: [1e7] })
       + `<div class="row2">${numf('elapsed', '대출 경과 기간', 12, '개월', { step: 1 })}${numf('prerate', '수수료율', 0.6, '%', { step: 0.01 })}</div>`
       + numf('free', '수수료 면제까지', 36, '개월', { step: 1 })),
-  res: { head: '첫 달 낼 돈', mini: '월 납입액', extra: '<h3 style="font-size:15px;margin:18px 0 6px">상환 방식 비교</h3><div class="tbl-wrap"><table id="cmp"></table></div><div class="lines" id="rl2" style="margin-top:10px"></div>' },
-  after: `<div class="card" style="margin-top:18px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px"><h2 style="font-size:18px;margin:0">상환 스케줄</h2><div class="seg" id="view" data-value="year" style="max-width:220px"><button type="button" data-v="year" class="on">연도별</button><button type="button" data-v="month">월별</button></div></div><div class="scroll"><table id="sched"></table></div></div>`,
+  res: { head: '월 납부액', mini: '월 납부액', extra: '<h3 style="font-size:15px;margin:18px 0 6px">상환 방식 비교</h3><div class="tbl-wrap"><table id="cmp"></table></div><div class="lines" id="rl2" style="margin-top:10px"></div>' },
+  after: `<div class="card" style="margin-top:18px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px"><h2 style="font-size:18px;margin:0">상환 테이블</h2><div class="seg" id="view" data-value="month" style="max-width:220px"><button type="button" data-v="month" class="on">회차별</button><button type="button" data-v="year">연도별</button></div></div><div class="scroll"><table id="sched"></table></div></div>`,
   prose: `<h2>원리금균등·원금균등 차이</h2>
 ${table(['방식', '매달 내는 돈', '총 이자', '이럴 때 좋습니다'], [['원리금균등', '처음부터 끝까지 같음', '중간', '매달 예산을 일정하게'], ['원금균등', '처음이 가장 많고 점점 줄어듭니다', '가장 적음', '초기에 여유가 있을 때'], ['만기일시', '이자만, 마지막에 원금 전부', '가장 많음', '전세대출처럼 짧은 대출']])}
 <h3>중도상환수수료</h3>

@@ -6,7 +6,7 @@ const head = (id, label, n, help, tag = 'label') =>
 
 export function money(id, label, { value = 0, n, help = '', chips = [1e8, 1e7, 1e6], wrap = '' } = {}) {
   return `<div class="step"${wrap ? ` id="${wrap}"` : ''}>${head(id, label, n, help)}
-<div class="money"><input id="${id}" inputmode="numeric" autocomplete="off" value="${value}"><span class="u">원</span></div>
+<div class="money"><input id="${id}" inputmode="numeric" autocomplete="off" value="${Math.round(value / 1e4)}"><span class="u">만원</span></div>
 <div class="kor" data-kor="${id}"></div>
 ${chips.length ? `<div class="chips" data-for="${id}">${chips.map(c => `<button type="button" data-add="${c}">${CHIP[c]}</button>`).join('')}<button type="button" data-add="0">지우기</button></div>` : ''}</div>`;
 }
