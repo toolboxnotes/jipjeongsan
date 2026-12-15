@@ -6,9 +6,19 @@ export const SITE = {
   url: 'https://jipsem.toolboxnotes.com', // canonical·sitemap에 사용 (2026-12-12 하위 도메인으로 결정)
   updated: '2026-12-15',
   updatedKo: '2026년 12월 15일',
+  modified: '2026-12-16', // 페이지 내용을 마지막으로 고친 날 (sitemap lastmod·구조화 데이터 dateModified). 법령 기준일(updated)과 별개
   // Cloudflare Web Analytics 토큰. DNS 전용(회색 구름)이라 자동 삽입이 안 되므로 직접 넣는다.
   // Cloudflare Pages 환경 변수 CF_BEACON_TOKEN 으로 넣거나 여기에 적는다. 비어 있으면 스크립트를 넣지 않는다.
-  cfBeacon: (typeof process !== 'undefined' && process.env.CF_BEACON_TOKEN) || ''
+  cfBeacon: (typeof process !== 'undefined' && process.env.CF_BEACON_TOKEN) || '',
+  // 공유 미리보기 이미지 (1200×630, src/assets/og.png → dist/assets/og.png)
+  ogImage: '/assets/og.png',
+  // 검색엔진 소유 확인 태그 값 (content="..." 안의 값만). 환경 변수가 있으면 그것을 씁니다. 비어 있으면 태그를 넣지 않습니다.
+  naverVerify: (typeof process !== 'undefined' && process.env.NAVER_SITE_VERIFICATION) || '',
+  bingVerify: (typeof process !== 'undefined' && process.env.BING_SITE_VERIFICATION) || '',
+  // IndexNow 키 — dist/<키>.txt 로 출력. Bing·네이버 등에 새·변경 URL을 알릴 때 사용 (비밀 값 아님)
+  indexNowKey: 'b7e4c2a91f3d4e8a9c6b5d2e1f0a7c3b',
+  // 운영자 (구조화 데이터 publisher, 소개 페이지)
+  operator: { name: 'Toolbox Notes', url: 'https://toolboxnotes.com/ko/', email: 'toolbox@toolboxnotes.com', contact: 'https://toolboxnotes.com/ko/contact/' }
 };
 
 // 계산기 목록 — 홈 화면 타일과 관련 링크에 사용

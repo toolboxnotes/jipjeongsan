@@ -305,3 +305,10 @@ main.wrap{padding-bottom:24px;container-type:inline-size}
   .cmenu{margin-top:14px}
   .cmenu a{height:36px;font-size:14px;padding:0 13px}
 }
+.prose h3.faq-q{font-size:16px;margin:20px 0 6px}
+.prose h3.faq-q::before{content:"Q. ";color:var(--ink3)}
+footer .flinks{display:flex;flex-wrap:wrap;gap:4px 14px;margin:10px 0 14px}
+footer .flinks a{color:var(--ink2);text-decoration:none}
+footer .flinks a:hover{text-decoration:underline}
+.prose > * + h2{margin-top:36px}
+.hero h1 .h1-kw{display:block;font-size:15px;letter-spacing:-.2px;color:var(--brand);font-weight:700;margin-bottom:8px}

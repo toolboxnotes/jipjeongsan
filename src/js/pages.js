@@ -219,7 +219,7 @@
         const tone = !price ? '' : ratio >= 80 ? 'b' : ratio >= 70 ? 'w' : 'g';
         const label = !price ? '시세를 넣어 주세요' : ratio >= 80 ? '위험' : ratio >= 70 ? '주의' : '낮음';
         $('rb').innerHTML = price ? `${label} <small>${U.pct(ratio, 0)}</small>` : '-'; $('rb').style.color = tone === 'b' ? 'var(--bad)' : tone === 'w' ? 'var(--warn)' : tone === 'g' ? 'var(--good)' : '';
-        $('rk').textContent = price ? '(앞선 빚 + 내 보증금) ÷ 집 시세' : ''; U.mini(price ? `${label} ${U.pct(ratio, 0)}` : '-');
+        $('rk').textContent = price ? '(선순위 채권 + 내 보증금) ÷ 매매 시세' : ''; U.mini(price ? `${label} ${U.pct(ratio, 0)}` : '-');
         U.say($('rs'), !price ? '집 시세를 넣으면 위험도를 계산합니다.' : ratio >= 80 ? `집값의 <b>${U.pct(ratio, 0)}</b>가 이미 빚과 보증금입니다.<br>경매로 넘어가면 보증금을 <b>다 돌려받지 못할 수 있습니다</b>. 전세보증보험 가입이 되는지 꼭 확인하세요.` : ratio >= 70 ? `집값의 <b>${U.pct(ratio, 0)}</b>가 빚과 보증금입니다. 집값이 조금만 떨어져도 위험해질 수 있습니다.` : `집값 대비 빚과 보증금이 <b>${U.pct(ratio, 0)}</b>로 여유가 있습니다.`, tone);
         U.stack($('rst'), [{ v: senior, c: C.c2 }, { v: dep, c: C.c1 }, { v: Math.max(0, price - senior - dep), c: C.c5 }]);
         const st = JL.smallTenant(U.seg('region'), dep), rep = JL.leaseReport(dep, rent);
