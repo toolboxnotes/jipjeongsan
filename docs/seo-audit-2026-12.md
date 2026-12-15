@@ -124,6 +124,14 @@
 
 ## 7. 공개 후 할 일
 
+### 진행 상황 (2026-12-16)
+- [x] Google: `sc-domain:toolboxnotes.com`에 `https://jipsem.toolboxnotes.com/sitemap.xml` 제출 → 성공, 발견된 페이지 31
+- [x] Google: 색인 요청 6개 — 홈, acquisition-tax, capital-gains-tax, loan-interest, loan-limit, buy-cost (나머지는 다음 할당량 때: area, brokerage-fee, comprehensive-tax, gift-tax, inheritance-tax, property-tax, law/changes-2027)
+- [ ] Bing: Webmaster Tools 로그인 필요(사용자). 사이트 추가(Google Search Console에서 가져오기 가능) → sitemap 제출 → URL Submission. IndexNow 키 파일 `/b7e4c2a91f3d4e8a9c6b5d2e1f0a7c3b.txt` 공개됨
+- [ ] 네이버: 서치어드바이저는 이 작업 환경의 브라우저에서 열리지 않음 → 사용자가 사이트 등록 후 HTML 태그의 content 값을 알려 주면 `NAVER_SITE_VERIFICATION`(Cloudflare Pages 환경 변수) 또는 `src/site.mjs`의 `naverVerify`에 넣고 배포 → 소유 확인 → sitemap 제출
+- [x] 블로그 글 2편 예약: `apartment-buying-costs`(12/17), `real-estate-policy-2027`(12/18). 게시 후 집셈 집 살 때 비용·종부세·양도세 페이지에서 블로그 글로 역링크 추가 예정
+
+
 1. Google: Search Console(`sc-domain:toolboxnotes.com`) → Sitemaps에 `https://jipsem.toolboxnotes.com/sitemap.xml` 제출, 홈·주요 계산기 URL 색인 요청
 2. Bing: Webmaster Tools에 `https://jipsem.toolboxnotes.com/` 추가 → sitemap 제출, IndexNow로 전체 URL 알림
 3. 네이버: 서치어드바이저에 사이트 등록 → 소유 확인 태그 반영 후 확인 → sitemap 제출 → 웹 페이지 수집 요청
