@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SITE, CALCS, GROUPS, GUIDES } from './src/site.mjs';
 import { page, below, faqLd, faqHtml } from './src/layout.mjs';
+import { HOWTO, MORE_FAQ } from './src/pages/extras.mjs';
 import { result, sources } from './src/fields.mjs';
 import { CALC_PAGES } from './src/pages/calcs.mjs';
 import { GUIDE_PAGES } from './src/pages/guides.mjs';
@@ -58,7 +59,9 @@ ${GROUPS.map(g => `<section class="sec"><div class="sec-title"><h2>${g.title}</h
 }));
 
 /* calculators */
-for (const c of CALC_PAGES) {
+for (const c0 of CALC_PAGES) {
+  const howto = HOWTO[c0.slug], faq = [...(c0.faq || []), ...(MORE_FAQ[c0.slug] || [])];
+  const c = { ...c0, faq: faq.length ? faq : null, prose: (howto ? `<h2>이렇게 쓰세요</h2><ol class="howto">${howto.map(h => `<li>${h}</li>`).join('')}</ol>` : '') + c0.prose };
   const body = `<div class="calc"><div class="card inputs">${c.inputs}</div>${result(c.res)}</div>${c.after || ''}
 ${below(c.prose + (c.faq ? faqHtml(c.faq) : ''), c.related, c.guide)}`;
   const ld = [{ '@context': 'https://schema.org', '@type': 'WebApplication', name: c.title, applicationCategory: 'FinanceApplication', operatingSystem: 'All', inLanguage: 'ko', offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' } }];
