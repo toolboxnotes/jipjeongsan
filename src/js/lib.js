@@ -105,11 +105,15 @@
     if (region === 'metro') return 70;
     return first && owner === 'none' ? 80 : 70;
   }
+  // 스트레스 금리 적용 비율 (3단계 2025.7.1~, 지방 주담대는 2단계 비율): 혼합형·주기형은 고정 기간이 길수록 낮아짐 — 대표값(5년 고정)
+  const STRESS_RATIO = { var: [100, 100], mixed: [80, 60], periodic: [40, 30], fixed: [0, 0] };
+  function stressFor(region, type) { const r = STRESS_RATIO[type] || STRESS_RATIO.var, reg = REGIONS[region] || REGIONS.reg; return round(reg.stress * r[region === 'local' ? 1 : 0]) / 100; }
   function loanCap(price) { return price <= 15 * EOK ? 6 * EOK : price <= 25 * EOK ? 4 * EOK : 2 * EOK; }
   function loanLimit(o) {
     const price = +o.price || 0, inc = +o.income || 0, ex = +o.existing || 0, r = +o.rate || 0, months = max(12, round((+o.years || 30) * 12));
     const ltv = +o.ltv, stress = +o.stress, dsr = +o.dsr || 40;
-    const ltvLimit = price * ltv / 100;
+    const roomDed = max(0, +o.roomDeduct || 0);                 // 방공제: 소액임차보증금 최우선변제액 차감
+    const ltvLimit = max(0, price * ltv / 100 - roomDed);
     const room = max(0, inc * dsr / 100 - ex);
     const dsrLimit = pv(room / 12, r + stress, months);
     const cap = o.cap ? loanCap(price) : Infinity;
@@ -248,7 +252,10 @@
   function propertyTax(o) {
     const pub = +o.official || 0, one = !!o.oneHouse;
     const ratio = one ? (pub <= 3 * EOK ? 43 : pub <= 6 * EOK ? 44 : 45) : 60;
-    const base = floor(pub * ratio / 100);
+    const rawBase = floor(pub * ratio / 100), last = +o.lastBase || 0;
+    // 과세표준상한제 (지방세법 제110조③, 2024년~): 직전 연도 과세표준 × (1 + 5%) 를 넘지 못함
+    const capBase = last > 0 ? floor(last * 1.05) : Infinity;
+    const base = min(rawBase, capBase), baseCapped = base < rawBase;
     const special = one && pub <= 9 * EOK;
     const T = special
       ? [[6e7, 0.05, 0], [1.5e8, 0.1, 3e4], [3e8, 0.2, 13.5e4], [Infinity, 0.35, 43.5e4]]
@@ -259,7 +266,7 @@
     const urban = o.urban === false ? 0 : floor(base * 0.14 / 100);
     const edu = floor(tax * 0.2);
     const total = tax + urban + edu;
-    return { ratio, base, special, bracket, tax, urban, edu, total, split: total > 20 * MAN };
+    return { ratio, rawBase, base, baseCapped, capBase, special, bracket, tax, urban, edu, total, split: total > 20 * MAN };
   }
 
   /* ---------- 증여세 (상속세 및 증여세법 제26·47·53·53조의2·57·69조) ---------- */
@@ -379,9 +386,13 @@
     }
     const pctC = min(80, ageC + holdC);
     const credit = afterProp * pctC / 100;
-    const tax = floor(afterProp - credit);
+    const rawTax = floor(afterProp - credit);
+    // 세부담 상한 (종부세법 제10조): 올해 (재산세 + 종부세) ≤ 작년 (재산세 + 종부세) × 150%
+    const last = +o.lastTotal || 0, prop = last > 0 ? (p => p.tax + p.urban)(propertyTax({ official: pub, oneHouse: type === 'one' })) : 0;
+    const capTax = last > 0 ? max(0, floor(last * 1.5 - prop)) : Infinity;
+    const tax = min(rawTax, capTax), capped = tax < rawTax;
     const agri = floor(tax * 0.2);
-    return { year, ratio, base, deductBase, calc: floor(calc), bracket, propCredit: floor(propCredit), ageCredit: ageC, holdCredit: holdC, creditPct: pctC, credit: floor(credit), tax, agri, total: tax + agri };
+    return { year, ratio, base, deductBase, calc: floor(calc), bracket, propCredit: floor(propCredit), ageCredit: ageC, holdCredit: holdC, creditPct: pctC, credit: floor(credit), rawTax, prop, capTax, capped, tax, agri, total: tax + agri };
   }
 
   /* ---------- 소액임차인 최우선변제 (주택임대차보호법 시행령 제10·11조, 2023.2.21 시행) ---------- */
@@ -409,6 +420,6 @@
 
   const PY = 400 / 121;
 
-  const api = { EOK, MAN, acquisitionTax, brokerageFee, SALE, LEASE, stampDuty, BOND_HOUSE, housingBond, REG_FEE, pmt, pv, loanSchedule, prepaymentFee, REGIONS, defaultLtv, loanCap, loanLimit, BASIC, basicTax, HEAVY_ADD, heavyAddFor, capitalGainsTax, propertyTax, GIFT_RATE, GIFT_DEDUCT, giftTax, financialDeduct, inheritanceTax, SAVE_TAX, savingsInterest, DIDIM, DIDIM_RATE, NEWBORN_RATE, didimRate, didimdol, BEOTIM, beotimmok, JB_GENERAL, JB_HEAVY, comprehensiveTax, SMALL_TENANT, smallTenant, leaseReport, scoreHome, scoreFamily, scoreAccount, jeonseToMonthly, monthlyToJeonse, PY };
+  const api = { EOK, MAN, acquisitionTax, brokerageFee, SALE, LEASE, stampDuty, BOND_HOUSE, housingBond, REG_FEE, pmt, pv, loanSchedule, prepaymentFee, REGIONS, defaultLtv, loanCap, loanLimit, BASIC, basicTax, HEAVY_ADD, heavyAddFor, capitalGainsTax, propertyTax, GIFT_RATE, GIFT_DEDUCT, giftTax, financialDeduct, inheritanceTax, SAVE_TAX, savingsInterest, STRESS_RATIO, stressFor, DIDIM, DIDIM_RATE, NEWBORN_RATE, didimRate, didimdol, BEOTIM, beotimmok, JB_GENERAL, JB_HEAVY, comprehensiveTax, SMALL_TENANT, smallTenant, leaseReport, scoreHome, scoreFamily, scoreAccount, jeonseToMonthly, monthlyToJeonse, PY };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.JL = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -114,28 +114,31 @@
         const region = U.seg('region'), owner = U.seg('owner');
         U.enable('first', owner === 'none');
         $('ltv').value = JL.defaultLtv(region, owner, U.chk('first'));
-        $('stress').value = U.seg('ratetype') === 'fixed' ? 0 : JL.REGIONS[region].stress;
+        $('stress').value = JL.stressFor(region, U.seg('ratetype'));
+        if (!U.chk('room')) return; $('roomded').value = { reg: 55000000, metro: 48000000, local: 28000000 }[region]; $('roomded').dispatchEvent(new Event('input', { bubbles: true }));
       };
       ['region', 'owner', 'ratetype'].forEach(id => $(id).addEventListener('change', sync));
-      $('first').addEventListener('change', sync);
+      $('first').addEventListener('change', sync); $('room').addEventListener('change', sync);
       if (!U.restored) sync(); else U.enable('first', U.seg('owner') === 'none');
       U.run(() => {
         const region = U.seg('region'), price = U.money('price'), inc = U.money('income'), ex = U.money('existing');
         const rate = U.num('rate'), st = U.num('stress'), ltv = U.num('ltv'), dsr = +U.seg('dsr'), years = U.num('years');
-        const r = JL.loanLimit({ price, income: inc, existing: ex, rate, years, ltv, stress: st, dsr, cap: JL.REGIONS[region].cap });
+        show('w-roomded', U.chk('room'));
+        const roomDeduct = U.chk('room') ? U.money('roomded') : 0;
+        const r = JL.loanLimit({ price, income: inc, existing: ex, rate, years, ltv, stress: st, dsr, cap: JL.REGIONS[region].cap, roomDeduct });
         const lim = Math.floor(r.limit / 1e6) * 1e6;
         big(lim);
         if (lim <= 0) U.say($('rs'), ltv === 0 ? '이 조건에서는 <b>주택담보대출을 받을 수 없어요</b> (LTV 0%).' : '소득 대비 기존 대출이 많아 <b>추가 대출이 어려워요</b>.', 'b');
         else U.say($('rs'), `<b>${r.bind.name}</b>에서 한도가 정해져요.<br>집값의 <b>${U.pct(r.limit / price * 100, 0)}</b>를 빌릴 수 있고, 나머지 <b>${U.short(Math.max(0, price - lim))}</b>은 내 돈이 필요해요.`);
         U.stack($('rst'), [{ v: lim, c: C.c1 }, { v: Math.max(0, price - lim), c: C.c5 }]);
-        U.lines($('rl'), r.items.map(i => ({ k: (i === r.bind ? '● ' : '') + i.name, sub: i.key === 'ltv' ? `집값 × ${ltv}%` : i.key === 'dsr' ? `심사 금리 ${U.pct(rate + st)} 기준` : (isFinite(i.v) ? '수도권·규제지역 주담대 상한' : '지방은 상한 없음'), v: isFinite(i.v) ? U.short(i.v) : '없음', c: i === r.bind ? C.c1 : null })));
+        U.lines($('rl'), r.items.map(i => ({ k: (i === r.bind ? '● ' : '') + i.name, sub: i.key === 'ltv' ? `집값 × ${ltv}%${roomDeduct ? ` − 방공제 ${U.short(roomDeduct)}` : ''}` : i.key === 'dsr' ? `심사 금리 ${U.pct(rate + st)} 기준` : (isFinite(i.v) ? '수도권·규제지역 주담대 상한' : '지방은 상한 없음'), v: isFinite(i.v) ? U.short(i.v) : '없음', c: i === r.bind ? C.c1 : null })));
         const mp = JL.pmt(lim, rate, r.months);
         U.lines($('rl2'), [
           { k: '이 한도로 빌리면 매달', sub: `원리금균등 · ${years}년 · ${U.pct(rate)}`, v: U.won(mp) },
           { k: '실제 DSR', v: inc ? U.pct((mp * 12 + ex) / inc * 100, 1) : '-' }
         ]);
         U.basis([
-          { t: '<b>LTV</b> (은행업감독규정 별표 18 · 10.15 대책)', f: `${U.kor(price)} × ${ltv}% = ${U.short(price * ltv / 100)}` },
+          { t: '<b>LTV</b> (은행업감독규정 별표 18 · 10.15 대책)', f: `${U.kor(price)} × ${ltv}%${roomDeduct ? ` − 방공제 ${U.short(roomDeduct)}` : ''} = ${U.short(r.items[0].v)}` },
           { t: '<b>스트레스 DSR</b> (금융위원회 행정지도 · 2026 하반기 운영방안)', f: `${U.kor(inc)} × ${dsr}% − ${U.kor(ex)} = 1년 ${U.short(r.room)} → ${U.pct(rate)} + ${st}%p, ${years}년 원리금균등 = ${U.short(r.items[1].v)}` },
           JL.REGIONS[region].cap ? { t: '<b>한도 상한</b> (10.15 대책)', f: `집값 ${U.short(price)} → 최대 ${U.short(JL.loanCap(price))}` } : null
         ].filter(Boolean));
@@ -388,7 +391,7 @@
       U.run(() => {
         const type = U.seg('type'), pub = U.money('official'), year = +U.seg('year');
         show('w-age', type === 'one'); show('w-hold', type === 'one'); show('w-live', type === 'one' && year === 2027);
-        const r = JL.comprehensiveTax({ official: pub, type, age: U.seg('age'), hold: U.seg('hold'), year, live: U.chk('live') });
+        const r = JL.comprehensiveTax({ official: pub, type, age: U.seg('age'), hold: U.seg('hold'), year, live: U.chk('live'), lastTotal: U.money('lastTotal') });
         big(r.total);
         if (!r.base) U.say($('rs'), `공시가격 합계가 <b>${U.short(r.deductBase)}</b> 이하라 <b>종부세 대상이 아니에요</b>.`, 'g');
         else U.say($('rs'), `${r.year}년 12월 1~15일에 <b>${U.short(r.total)}</b>을 내요 (농어촌특별세 포함).` + (r.year === 2027 ? '<br>2027년분은 개정 내용을 반영한 어림값이에요.' : '') + (r.creditPct ? `<br>1주택 세액공제 <b>${r.creditPct}%</b>로 ${U.short(r.credit)} 줄었어요.` : ''), type === 'three' ? 'w' : '');
@@ -398,6 +401,7 @@
           { k: '산출세액', sub: `${r.bracket.rate}% 구간`, v: U.won(r.calc) },
           { k: '재산세 공제 (어림)', sub: '같은 부분에 낸 재산세', v: '−' + U.won(r.propCredit) },
           r.creditPct ? { k: '1주택 세액공제', sub: `나이 ${r.ageCredit}% + 보유 ${r.holdCredit}% (최대 80%)`, v: '−' + U.won(r.credit) } : null,
+          r.capped ? { k: '세부담 상한', sub: `작년 ${U.short(U.money('lastTotal'))} × 150% − 올해 재산세 ${U.short(r.prop)}`, v: '−' + U.won(r.rawTax - r.tax) } : null,
           { k: '종부세', v: U.won(r.tax), c: C.c1 },
           { k: '농어촌특별세', sub: '종부세 × 20%', v: U.won(r.agri), c: C.c2 },
           { k: '합계', v: U.won(r.total), tot: true }
@@ -407,20 +411,21 @@
           { law: '종합부동산세법', art: '제8조', t: '과세표준', f: `(${U.kor(pub)} − ${U.kor(r.deductBase)}) × ${r.ratio}% = ${U.won(r.base)}` },
           { law: '종합부동산세법', art: '제9조', t: type === 'three' ? '세율 (3주택 이상)' : '세율', f: bk.from ? `${U.won(bk.fixed)} + (${U.won(r.base)} − ${U.won(bk.from)}) × ${bk.rate}% = ${U.won(r.calc)}` : `${U.won(r.base)} × ${bk.rate}% = ${U.won(r.calc)}` },
           { law: '종합부동산세법 시행령', art: '제4조의3', t: '재산세 공제 (표준세율로 어림)', f: `${U.won(r.base)} × ${type === 'one' ? 45 : 60}% × 0.4% = ${U.won(r.propCredit)}` },
+          r.capped ? { law: '종합부동산세법', art: '제10조', t: '세부담 상한 150%', f: `${U.won(U.money('lastTotal'))} × 150% − 재산세 ${U.won(r.prop)} = ${U.won(r.capTax)}` } : null,
           { law: '농어촌특별세법', art: '제5조', t: '종부세의 20%' }
-        ]);
+        ].filter(Boolean));
       });
     },
 
     /* ---------------- 재산세 ---------------- */
     'property-tax'() {
       U.run(() => {
-        const pub = U.money('official'), r = JL.propertyTax({ official: pub, oneHouse: U.chk('one'), urban: U.chk('urban') });
+        const pub = U.money('official'), r = JL.propertyTax({ official: pub, oneHouse: U.chk('one'), urban: U.chk('urban'), lastBase: U.money('lastBase') });
         big(r.total);
         U.say($('rs'), r.split ? `<b>7월에 ${U.short(r.total / 2)}</b>, <b>9월에 ${U.short(r.total / 2)}</b>씩 나눠 내요.` : `20만 원 이하라 <b>7월에 한 번</b> 내요.`, r.special ? 'g' : '');
         U.stack($('rst'), [{ v: r.tax, c: C.c1 }, { v: r.urban, c: C.c2 }, { v: r.edu, c: C.c3 }]);
         U.lines($('rl'), [
-          { k: '과세표준', sub: `공시가격 × ${r.ratio}%`, v: U.won(r.base) },
+          { k: '과세표준', sub: r.baseCapped ? `상한 적용: 작년 × 105% (원래 ${U.short(r.rawBase)})` : `공시가격 × ${r.ratio}%`, v: U.won(r.base) },
           { k: '재산세', sub: r.special ? '1세대 1주택 특례세율' : '일반 세율', v: U.won(r.tax), c: C.c1 },
           { k: '도시지역분', sub: '과세표준 × 0.14%', v: U.won(r.urban), c: C.c2 },
           { k: '지방교육세', sub: '재산세 × 20%', v: U.won(r.edu), c: C.c3 },
@@ -428,7 +433,8 @@
         ]);
         const bk = r.bracket;
         U.basis([
-          { law: '지방세법 시행령', art: '제109조', t: '공정시장가액비율', f: `${U.kor(pub)} × ${r.ratio}% = ${U.won(r.base)}` },
+          { law: '지방세법 시행령', art: '제109조', t: '공정시장가액비율', f: `${U.kor(pub)} × ${r.ratio}% = ${U.won(r.rawBase)}` },
+          r.baseCapped ? { law: '지방세법', art: '제110조', t: '과세표준상한제', f: `작년 ${U.won(U.money('lastBase'))} × 105% = ${U.won(r.capBase)}` } : null,
           bk ? { law: '지방세법', art: r.special ? '제111조의2' : '제111조', t: r.special ? '1세대 1주택 특례세율' : '세율', f: bk.from ? `${U.won(bk.fixed)} + (${U.won(r.base)} − ${U.won(bk.from)}) × ${bk.rate}% = ${U.won(r.tax)}` : `${U.won(r.base)} × ${bk.rate}% = ${U.won(r.tax)}` } : null,
           { law: '지방세법', art: '제112조', t: '도시지역분 0.14% · 지방교육세 20% (제151조)' }
         ].filter(Boolean));
