@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SITE, CALCS, GROUPS, GUIDES } from './src/site.mjs';
-import { page, below, faqLd, faqHtml } from './src/layout.mjs';
+import { page, below, faqHtml } from './src/layout.mjs';
 import { HOWTO, MORE_FAQ } from './src/pages/extras.mjs';
 import { result, sources } from './src/fields.mjs';
 import { CALC_PAGES } from './src/pages/calcs.mjs';
@@ -61,11 +61,11 @@ ${GROUPS.map(g => `<section class="sec"><div class="sec-title"><h2>${g.title}</h
 /* calculators */
 for (const c0 of CALC_PAGES) {
   const howto = HOWTO[c0.slug], faq = [...(c0.faq || []), ...(MORE_FAQ[c0.slug] || [])];
-  const c = { ...c0, faq: faq.length ? faq : null, prose: (howto ? `<h2>이렇게 쓰세요</h2><ol class="howto">${howto.map(h => `<li>${h}</li>`).join('')}</ol>` : '') + c0.prose };
+  const c = { ...c0, faq: faq.length ? faq : null, prose: (howto ? `<h2>${c0.title.split(/ \(| · | 20\d\d/)[0]} 사용법</h2><ol class="howto">${howto.map(h => `<li>${h}</li>`).join('')}</ol>` : '') + c0.prose };
   const body = `<div class="calc"><div class="card inputs">${c.inputs}</div>${result(c.res)}</div>${c.after || ''}
 ${below(c.prose + (c.faq ? faqHtml(c.faq) : ''), c.related, c.guide)}`;
   const ld = [{ '@context': 'https://schema.org', '@type': 'WebApplication', name: c.title, applicationCategory: 'FinanceApplication', operatingSystem: 'All', inLanguage: 'ko', offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' } }];
-  if (c.faq) ld.push(faqLd(c.faq));
+  // FAQPage 구조화 데이터는 넣지 않음 (Google FAQ 리치 결과 2026-05-07 종료, 블로그 SEO 방침과 동일). FAQ 본문은 그대로 출력
   add(`/${c.slug}/`, page({ path: `/${c.slug}/`, title: c.title, desc: c.desc, h1: c.h1, lead: c.lead, crumbs: [[CALCS[c.slug].title]], body, pageId: c.slug, jsonld: ld }));
 }
 
@@ -86,12 +86,12 @@ for (const k of order) {
   const body = `<div class="guide"><article><div class="tldr"><b>3줄 요약</b><ol>${g.tldr.map(t => `<li>${t}</li>`).join('')}</ol></div>
 <div class="card prose"><div class="updated">법령 기준일 ${SITE.updatedKo} · 법령 원문은 국가법령정보센터 링크로 확인할 수 있어요.</div>${g.body}${sources(g.src)}</div></article>
 <aside class="card side">${calc ? `<h3>바로 계산</h3>${calc}<h3 style="margin-top:18px">다른 제도</h3>` : '<h3>다른 제도</h3>'}${others}</aside></div>`;
-  add(`/law/${k}/`, page({ path: `/law/${k}/`, title: g.h1, nav: 'law', h1: g.h1, desc: g.desc, crumbs: [['법률·제도', '/law/'], [meta.title]], body,
+  add(`/law/${k}/`, page({ path: `/law/${k}/`, title: g.seoTitle || g.h1, nav: 'law', h1: g.h1, desc: g.desc, crumbs: [['법률·제도', '/law/'], [meta.title]], body,
     jsonld: { '@context': 'https://schema.org', '@type': 'Article', headline: g.h1, dateModified: SITE.updated, inLanguage: 'ko', author: { '@type': 'Organization', name: SITE.name } } }));
 }
 
 /* about */
-add('/about/', page({ path: '/about/', title: '사이트 소개·면책', nav: '', h1: '집셈 소개', desc: '집셈은 누구나 5초 안에 쓸 수 있는 무료 부동산 계산기입니다.', crumbs: [['소개']],
+add('/about/', page({ path: '/about/', title: '사이트 소개·면책', nav: '', h1: '집셈 소개', desc: '집셈은 대출이자·DSR·양도세·취득세·평수 계산기 등 부동산 계산기를 무료로 제공합니다. 계산 기준 법령과 출처, 결과 이용 시 유의할 점(면책)을 안내합니다.', crumbs: [['소개']],
   body: `<div class="card prose"><h2>누구나 5초 안에</h2><p>집셈은 집을 사고, 빌리고, 파는 사람 누구나 어려운 용어 없이 필요한 금액을 바로 알 수 있도록 만든 무료 계산기예요. 입력한 값은 내 브라우저 안에서만 계산되고 서버로 보내지 않아요.</p>
 <h2>면책</h2><p>모든 결과는 입력값과 ${SITE.updatedKo} 기준 법령으로 계산한 참고용 추정치이며 법적 효력이 없어요. 세법과 대출 규제는 자주 바뀌고 개인 상황에 따라 결과가 달라질 수 있으니, 실제 신고·계약 전에는 위택스·홈택스·금융회사·세무사 등 전문가와 확인하세요.</p>
 <h2>법령 출처</h2><p>법령 조문은 국가법령정보센터(law.go.kr), 제도 변경은 정부 발표와 이를 정리한 보도를 근거로 했어요. 각 페이지 아래 "근거"에서 확인할 수 있어요.</p></div>` }));

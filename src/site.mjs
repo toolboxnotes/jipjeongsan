@@ -2,7 +2,7 @@
 export const SITE = {
   name: '집셈',
   tagline: '집 살 때·빌릴 때·팔 때, 얼마인지 바로 계산',
-  homeTitle: '부동산 계산기 — 대출이자·DSR·양도세·취득세·평수',
+  homeTitle: '부동산 계산기 — 대출이자·DSR·양도세·취득세',
   url: 'https://jipsem.toolboxnotes.com', // canonical·sitemap에 사용 (2026-12-12 하위 도메인으로 결정)
   updated: '2026-12-15',
   updatedKo: '2026년 12월 15일',
