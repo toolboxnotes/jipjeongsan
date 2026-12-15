@@ -37,7 +37,7 @@ export function result({ head: h = '', mini = '결과', extra = '' } = {}) {
 <div class="lines" id="rl"></div>
 <div class="basis" id="rbasis" hidden></div>
 ${extra}
-<div class="actions"><button type="button" class="btn-share" id="share">이 계산 링크 복사</button><span class="toast" id="toast" role="status"></span></div>
+<div class="actions"><button type="button" class="btn-share" id="share">계산 결과 링크 복사</button><span class="toast" id="toast" role="status"></span></div>
 </div>
 <div class="mini" role="button" tabindex="0"><span>${mini}</span><b>-</b></div>`;
 }

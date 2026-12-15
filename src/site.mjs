@@ -13,7 +13,7 @@ export const SITE = {
 
 // 계산기 목록 — 홈 화면 타일과 관련 링크에 사용
 export const CALCS = {
-  'buy-cost':          { icon: '🧾', title: '집 살 때 총비용', short: '취득세·복비·등기비용까지 한 번에', ex: '서울 7.5억 집 → 약 2,400만 원 더 필요', k: '집 살때 총비용 매수 비용 잔금 부대비용 취득세 복비 인지세 등기비용 법무사 국민주택채권' },
+  'buy-cost':          { icon: '🧾', title: '집 살 때 총비용', short: '취득세·복비·등기비용까지 한 번에', ex: '서울 7.5억 집 → 약 2,400만 원 더 필요', k: '집 살 때 총비용 매수 비용 잔금 부대비용 취득세 복비 인지세 등기비용 법무사 국민주택채권' },
   'acquisition-tax':   { icon: '🏠', title: '취득세', short: '주택 수·지역별 취득세와 부가세', ex: '7.5억 1주택 → 1,650만 원', k: '취득세 생애최초 감면 다주택 중과 지방교육세 농특세' },
   'brokerage-fee':     { icon: '🤝', title: '중개보수 (복비)', short: '매매·전세·월세 중개수수료 상한', ex: '8억 매매 → 320만 원', k: '중개보수 복비 중개수수료 부동산 수수료 전세 월세' },
   'loan-limit':        { icon: '🏦', title: '대출 한도 (DSR)', short: 'LTV·스트레스 DSR로 얼마까지?', ex: '9억 집·연봉 7천 → 약 3.4억', k: '대출 한도 주담대 LTV DSR 스트레스 생애최초' },
@@ -46,7 +46,7 @@ export const GUIDES = {
   'brokerage-fee':     { title: '중개보수 제도', short: '거래 금액별 상한 요율과 한도액', law: '공인중개사법 제32조', calc: 'brokerage-fee' },
   'loan-rules':        { title: '주택담보대출 규제 (LTV·DSR)', short: '규제지역 LTV 40%, 스트레스 금리, 한도 상한 6억', law: '금융위원회 행정지도·10.15 대책', calc: 'loan-limit' },
   'lease-protection':  { title: '주택임대차보호법', short: '대항력·확정일자·최우선변제·계약갱신·5% 상한', law: '주택임대차보호법', calc: 'deposit-protection' },
-  'lease-report':      { title: '임대차 신고제·거래 신고', short: '보증금 6천만 원 또는 월세 30만 원 초과면 30일 안에 신고', law: '부동산 거래신고 등에 관한 법률', calc: 'deposit-protection' },
+  'lease-report':      { title: '임대차 신고제·거래 신고', short: '보증금 6천만 원 또는 월세 30만 원 초과면 30일 이내에 신고', law: '부동산 거래신고 등에 관한 법률', calc: 'deposit-protection' },
   'land-permit':       { title: '규제지역·토지거래허가구역', short: '서울 전역·경기 15곳, 실거주 2년 의무', law: '부동산 거래신고 등에 관한 법률 제10·11조' },
   'capital-gains-tax': { title: '양도소득세 제도', short: '1주택 12억 비과세, 장기보유공제, 다주택 중과', law: '소득세법 제89·95·104조', calc: 'capital-gains-tax' },
   'gift-tax':          { title: '증여세 제도', short: '배우자 6억·자녀 5천만 공제, 10~50% 세율, 10년 합산', law: '상속세 및 증여세법 제53조', calc: 'gift-tax' },
