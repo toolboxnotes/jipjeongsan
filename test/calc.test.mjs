@@ -69,3 +69,9 @@ t('상속세 세대생략 할증: 손자녀 몫 50% × 30%', () => {
   assert.equal(b.surcharge, Math.floor(a.calc * 0.5 * 0.3)); assert.ok(Math.abs(b.tax - (a.calc + b.surcharge)) <= 10);
   assert.equal(J.inheritanceTax({ estate: 50e8, children: 1, skipShare: 100, skipMinor40: true }).surRate, 40);
 });
+t('예금 1천만 원 연 3% 12개월 단리: 이자 30만, 세금 4.62만', () => { const r = J.savingsInterest({ type: 'deposit', amount: 1e7, rate: 3, months: 12 }); assert.equal(r.interest, 300000); assert.equal(r.tax, 46200); assert.equal(r.net, 253800); });
+t('적금 월 100만 원 연 3.6% 12개월 단리: 이자 23.4만 (100만×0.3%×78)', () => { const r = J.savingsInterest({ type: 'install', amount: 1e6, rate: 3.6, months: 12 }); assert.equal(r.principal, 12e6); assert.equal(r.interest, 234000); assert.equal(r.tax, 36030); assert.ok(Math.abs(r.effective - 3.6 * 0.846) < 0.01); });
+t('월복리 예금은 단리보다 많고, 비과세·농특세 1.4%', () => {
+  const a = J.savingsInterest({ amount: 1e7, rate: 3, months: 12, compound: 'monthly' }); assert.equal(a.interest, Math.floor(1e7 * (Math.pow(1.0025, 12) - 1))); assert.ok(a.interest > 300000);
+  assert.equal(J.savingsInterest({ amount: 1e7, rate: 3, months: 12, tax: 'free' }).tax, 0); assert.equal(J.savingsInterest({ amount: 1e7, rate: 3, months: 12, tax: 'farm' }).tax, 4200);
+});

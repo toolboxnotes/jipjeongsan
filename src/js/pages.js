@@ -268,6 +268,30 @@
       });
     },
 
+    /* ---------------- 예금·적금 이자 ---------------- */
+    'savings-interest'() {
+      U.run(() => {
+        const type = U.seg('type');
+        const lab = document.querySelector('label[for="amount"]'); if (lab) lab.lastChild.textContent = type === 'install' ? '매달 넣는 금액' : '맡기는 금액';
+        const r = JL.savingsInterest({ type, amount: U.money('amount'), rate: U.num('rate'), months: U.num('months'), compound: U.seg('compound'), tax: U.seg('tax') });
+        big(r.total);
+        U.say($('rs'), `${r.months}개월 뒤 <b>${U.short(r.total)}</b>을 받아요. 원금 ${U.short(r.principal)}에 이자 <b>${U.short(r.net)}</b>(세후)이 붙어요.` + (type === 'install' ? `<br>넣은 원금 대비 세후 <b>${(r.net / r.principal * 100).toFixed(2)}%</b> · 매달 넣은 돈 기준 세후 연 ${r.effective.toFixed(2)}%예요.` : `<br>세후 연 수익률 <b>${r.effective.toFixed(2)}%</b>예요.`), 'g');
+        U.stack($('rst'), [{ v: r.principal, c: C.c3 }, { v: r.net, c: C.c1 }, { v: r.tax, c: C.c2 }]);
+        U.lines($('rl'), [
+          { k: '넣은 원금', sub: type === 'install' ? `${U.short(r.principal / r.months)} × ${r.months}개월` : '', v: U.won(r.principal), c: C.c3 },
+          { k: '세전 이자', sub: U.seg('compound') === 'monthly' ? '월복리' : '단리', v: U.won(r.interest) },
+          { k: '세금', sub: `${r.taxRate}%`, v: '−' + U.won(r.tax), c: C.c2 },
+          { k: '세후 이자', v: U.won(r.net), c: C.c1 },
+          { k: '만기에 받는 돈', v: U.won(r.total), tot: true }
+        ]);
+        const b = [{ t: type === 'install' ? '적금 이자' : '예금 이자', f: type === 'install' ? (U.seg('compound') === 'monthly' ? '월 납입액 × ((1+i)((1+i)ⁿ−1)/i − n), i = 연이율/12' : '월 납입액 × 연이율/12 × n(n+1)/2') : (U.seg('compound') === 'monthly' ? '원금 × ((1+연이율/12)ⁿ − 1)' : '원금 × 연이율 × 개월/12') }];
+        if (r.taxRate === 15.4) b.push({ law: '소득세법', art: '제129조', t: '이자소득세 14% + 지방소득세 1.4% (각각 10원 미만 버림)' });
+        if (r.taxRate === 1.4) b.push({ law: '조세특례제한법', art: '제89조의3', t: '조합 예탁금 이자 — 농어촌특별세 1.4%만' });
+        if (!r.taxRate) b.push({ law: '조세특례제한법', art: '제88조의2', t: '비과세종합저축 — 세금 없음' });
+        U.basis(b);
+      });
+    },
+
     /* ---------------- 상속세 ---------------- */
     'inheritance-tax'() {
       U.run(() => {

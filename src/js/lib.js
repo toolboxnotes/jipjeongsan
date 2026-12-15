@@ -2,7 +2,7 @@
 (function (root) {
   'use strict';
   const EOK = 1e8, MAN = 1e4;
-  const floor = Math.floor, round = Math.round, min = Math.min, max = Math.max;
+  const floor = Math.floor, pow = Math.pow, round = Math.round, min = Math.min, max = Math.max;
 
   /* ---------- 취득세 (지방세법 제11조·제13조의2, 지방세특례제한법 제36조의3) ---------- */
   function acquisitionTax(o) {
@@ -208,6 +208,25 @@
     return { total, deduct, marriage, base, calc: floor(calc), surRate, surcharge: floor(surcharge), paid: floor(paid), credit: floor(credit), tax, bracket, freeLeft: max(0, GIFT_DEDUCT[rel] + marriage - prior) };
   }
 
+  /* ---------- 예금·적금 이자 (소득세법 제129조 14%, 지방소득세 1.4% / 조특법 제88조의2 비과세종합저축, 제89조의3 조합 예탁금(농특세 1.4%)) ----------
+     예금 단리 P·r·n/12, 월복리 P((1+i)^n − 1)
+     적금(매월 같은 금액) 단리 m·i·n(n+1)/2, 월복리 m·((1+i)((1+i)^n − 1)/i − n)   (i = 연이율/12) */
+  const SAVE_TAX = { normal: 15.4, free: 0, farm: 1.4 };
+  function savingsInterest(o) {
+    const type = o.type === 'install' ? 'install' : 'deposit', amt = max(0, +o.amount || 0), n = max(1, round(+o.months || 12));
+    const i = max(0, +o.rate || 0) / 100 / 12, comp = o.compound === 'monthly';
+    const principal = type === 'deposit' ? amt : amt * n;
+    let interest;
+    if (type === 'deposit') interest = comp ? amt * (pow(1 + i, n) - 1) : amt * i * n;
+    else interest = comp ? (i ? amt * ((1 + i) * (pow(1 + i, n) - 1) / i - n) : 0) : amt * i * n * (n + 1) / 2;
+    interest = floor(interest);
+    const kind = SAVE_TAX[o.tax] !== undefined ? o.tax : 'normal';
+    const tax = kind === 'normal' ? floor(interest * 0.14 / 10) * 10 + floor(interest * 0.014 / 10) * 10 : kind === 'farm' ? floor(interest * 0.014 / 10) * 10 : 0;
+    const net = interest - tax, total = principal + net;
+    const effective = !amt ? 0 : type === 'deposit' ? net / principal * 12 / n * 100 : net / (amt * n * (n + 1) / 2 / 12) * 100; // 세후, 연 환산(적금은 평균 잔액 기준)
+    return { type, principal, months: n, interest, tax, taxRate: SAVE_TAX[kind], net, total, effective };
+  }
+
   /* ---------- 상속세 (상속세 및 증여세법 제13·14·18~24·26·69조 / 2026년 현행) ----------
      과세가액 = 상속재산 − 채무 − 장례비(500만~1,000만) + 10년(상속인)·5년(그 외) 안 사전증여
      공제 = max(일괄 5억, 기초 2억 + 자녀 1인당 5천만) + 배우자(실제 받은 금액, 최소 5억·최대 min(법정상속분, 30억))
@@ -313,6 +332,6 @@
 
   const PY = 400 / 121;
 
-  const api = { EOK, MAN, acquisitionTax, brokerageFee, SALE, LEASE, stampDuty, BOND_HOUSE, housingBond, REG_FEE, pmt, pv, loanSchedule, prepaymentFee, REGIONS, defaultLtv, loanCap, loanLimit, BASIC, basicTax, HEAVY_ADD, heavyAddFor, capitalGainsTax, propertyTax, GIFT_RATE, GIFT_DEDUCT, giftTax, financialDeduct, inheritanceTax, JB_GENERAL, JB_HEAVY, comprehensiveTax, SMALL_TENANT, smallTenant, leaseReport, scoreHome, scoreFamily, scoreAccount, jeonseToMonthly, monthlyToJeonse, PY };
+  const api = { EOK, MAN, acquisitionTax, brokerageFee, SALE, LEASE, stampDuty, BOND_HOUSE, housingBond, REG_FEE, pmt, pv, loanSchedule, prepaymentFee, REGIONS, defaultLtv, loanCap, loanLimit, BASIC, basicTax, HEAVY_ADD, heavyAddFor, capitalGainsTax, propertyTax, GIFT_RATE, GIFT_DEDUCT, giftTax, financialDeduct, inheritanceTax, SAVE_TAX, savingsInterest, JB_GENERAL, JB_HEAVY, comprehensiveTax, SMALL_TENANT, smallTenant, leaseReport, scoreHome, scoreFamily, scoreAccount, jeonseToMonthly, monthlyToJeonse, PY };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.JL = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -7,9 +7,9 @@
 ## 명령어
 
 ```bash
-npm run build   # dist/ 생성 (29개 페이지 + sitemap.xml + robots.txt)
+npm run build   # dist/ 생성 (30개 페이지 + sitemap.xml + robots.txt)
 npm run serve   # 로컬 미리보기 http://localhost:8080
-npm test        # 계산 엔진 단위 테스트 (검증 사례 54개)
+npm test        # 계산 엔진 단위 테스트 (검증 사례 57개)
 ```
 
 Node.js 18 이상만 있으면 되고, 설치할 패키지는 없습니다.
@@ -29,6 +29,7 @@ Node.js 18 이상만 있으면 되고, 설치할 패키지는 없습니다.
 | 양도소득세 (간편) | `/capital-gains-tax/` |
 | 증여세 (관계별 공제, 혼인·출산 공제, 10년 합산, 세대생략 할증) | `/gift-tax/` |
 | 상속세 (일괄·배우자·금융재산·동거주택 공제, 사전증여 합산, 신고세액공제) | `/inheritance-tax/` |
+| 예금·적금 이자 (단리·월복리, 15.4%·1.4%·비과세) | `/savings-interest/` |
 | 종합부동산세 (재산세 공제 어림, 1주택 세액공제) | `/comprehensive-tax/` |
 | 청약 가점 | `/cheongyak-score/` |
 | 평수 계산 | `/area/` |
