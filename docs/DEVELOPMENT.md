@@ -231,7 +231,7 @@ npm run serve     # http://localhost:8080
 
 ---
 
-## 9. 배포 (아직 안 함)
+## 9. 배포 (2026-12-15 공개)
 
 **결정 (2026-12-12): 하위 도메인 `jipsem.toolboxnotes.com`으로 공개.** 블로그와 코드를 합치지 않고, Cloudflare Pages에 별도 프로젝트로 올립니다.
 
@@ -244,7 +244,7 @@ npm run serve     # http://localhost:8080
 
 1. `src/site.mjs`의 `url` = `https://jipsem.toolboxnotes.com` (완료, 2026-12-12)
 2. Cloudflare Pages: 새 프로젝트 → 이 저장소(`toolboxnotes/jipsem`) 연결, 프로덕션 브랜치 `main`, 빌드 명령 `npm run build`, 출력 폴더 `dist`, Node 18 이상 (환경 변수 `NODE_VERSION=20`)
-3. 사용자 지정 도메인 `jipsem.toolboxnotes.com` 추가 → Cloudflare DNS에서 생긴 CNAME(`jipsem` → `<프로젝트>.pages.dev`)을 **DNS 전용**(회색 구름)으로 변경 (§9.1)
+3. 사용자 지정 도메인 `jipsem.toolboxnotes.com` 추가 → Cloudflare DNS에서 생긴 CNAME(`jipsem` → `<프로젝트>.pages.dev`)을 **DNS 전용**. 확인(2026-12-15): HTTPS·HTTP/3, `colo=ICN`, 첫 바이트 약 0.1초, sitemap 31개 페이지 모두 200(회색 구름)으로 변경 (§9.1)
 4. `https://jipsem.toolboxnotes.com/cdn-cgi/trace`에서 `colo=ICN` 확인, HTTPS 인증서 발급 확인
 5. Google Search Console / 네이버 서치어드바이저에 `https://jipsem.toolboxnotes.com/sitemap.xml` 제출 (하위 도메인은 속성을 따로 추가)
 6. 통계: Cloudflare 대시보드 → Web Analytics → 사이트 추가(`jipsem.toolboxnotes.com`, 수동 설치 방식) → 토큰을 복사해 Pages 프로젝트 환경 변수 `CF_BEACON_TOKEN`에 넣고 다시 배포. 빌드 시 모든 페이지 끝에 비콘 스크립트가 들어감 (`src/layout.mjs`, 토큰이 없으면 넣지 않음)
@@ -315,6 +315,7 @@ DNS 전용의 단점: 영역(zone) 단위 기능(페이지 규칙, 리디렉션 
 | — | 2026-11-23 | GitHub 비공개 저장소에 업로드, 개발 문서 작성; 모든 문서를 한국어로 통일 |
 | — | 2026-12-12 | 배포 방식을 하위 도메인 `jipsem.toolboxnotes.com`으로 결정, `site.mjs` url 변경; 남은 작업을 §12에 정리 |
 | — | 2026-12-12 | 최신 제도 조사(`reports/`), 결과로 §12 재정리 (1차 즉시 수정 / 2027 전 로직 변경 / 확인 후) |
+| — | 2026-12-15 | Cloudflare Pages 배포: 프로젝트 `jipsem`(`jipsem-9b8.pages.dev`), `jipsem.toolboxnotes.com` DNS 전용 연결 |
 | v0.8.1 | 2026-12-15 | 문체 통일: 전체 문구를 "-습니다" 체로 (계산 결과 문장·안내·FAQ 포함), 토글·선택지는 명사형, H1도 명사형 |
 | v0.8.0 | 2026-12-15 | SEO: 블로그 SEO 방침 적용 — Google 자동완성으로 검색어 확인(`docs/keyword-research.md` §4), 모든 페이지 제목 35자 이하·description 80~110자·핵심어 맨 앞, H2를 검색어 명사형으로("○○ 계산기 사용법", "○○ 계산 방법"), 안내 페이지 `seoTitle`, FAQPage 구조화 데이터 제거 |
 | v0.7.3 | 2026-12-15 | 통계: 빌드 환경 변수 `CF_BEACON_TOKEN`으로 Cloudflare Web Analytics 비콘 삽입 |
@@ -380,7 +381,7 @@ DNS 전용의 단점: 영역(zone) 단위 기능(페이지 규칙, 리디렉션 
 ### 12.4 공개 (§9)
 
 - [x] `site.mjs` url = `https://jipsem.toolboxnotes.com`
-- [ ] **12.1 반영 후** Cloudflare Pages 프로젝트 → 사용자 지정 도메인 → CNAME DNS 전용 → `colo=ICN` (틀린 금리·규제지역으로 공개하지 않도록 순서 주의)
+- [x] Cloudflare Pages 프로젝트 `jipsem` 생성 (2026-12-15, `jipsem-9b8.pages.dev` — `jipsem.pages.dev`는 이미 사용 중이라 접미사 붙음), 빌드 `npm run build` / `dist` / `NODE_VERSION=20`, 사용자 지정 도메인 `jipsem.toolboxnotes.com`, CNAME `jipsem` → `jipsem-9b8.pages.dev` **DNS 전용**
 - [ ] Search Console / 서치어드바이저 sitemap 제출
 - [ ] 실제 기기 점검 (아이폰 Safari·안드로이드 Chrome, 카카오톡 공유 링크)
 - [ ] (선택) KIPRIS 상표 확인
