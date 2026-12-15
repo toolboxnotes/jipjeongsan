@@ -85,13 +85,58 @@
       const io = new IntersectionObserver(es => es.forEach(en => mini.classList.toggle('show', !en.isIntersecting && en.boundingClientRect.top > 0)), { threshold: 0.05 });
       io.observe(res); mini.addEventListener('click', () => res.scrollIntoView({ behavior: 'smooth', block: 'start' }));
     }
-    // 홈 검색
-    const q = $('#q');
-    if (q) q.addEventListener('input', () => {
-      const t = q.value.trim().replace(/\s+/g, '');
-      $$('.tile').forEach(x => x.classList.toggle('hide', !!t && !(x.dataset.k || '').replace(/\s+/g, '').includes(t)));
-      $$('.sec').forEach(s => s.style.display = $$('.tile:not(.hide)', s).length ? '' : 'none');
-    });
+    // 전체 검색 (모든 페이지 위쪽): 계산기·제도 안내 목록에서 찾기, 홈에서는 타일도 걸러 줌
+    const q = $('#q'), list = $('#q-list');
+    let idx = []; try { idx = JSON.parse(($('#sidx') || {}).textContent || '[]'); } catch (e) {}
+    const norm = t => String(t || '').toLowerCase().replace(/[\s·()\-,]+/g, '');
+    let hits = [], sel = 0;
+    const draw = () => {
+      if (!list) return;
+      if (!q.value.trim()) { list.hidden = true; q.setAttribute('aria-expanded', 'false'); return; }
+      list.innerHTML = hits.length ? hits.map((h, i) => `<a href="${h.u}" role="option"${i === sel ? ' class="on" aria-selected="true"' : ''}><span class="tag">${h.g}</span><b>${h.t}</b><small>${h.d}</small></a>`).join('') : '<div class="q-empty">찾는 계산기가 없습니다. 다른 말로 검색해 보세요.</div>';
+      list.hidden = false; q.setAttribute('aria-expanded', 'true');
+    };
+    const search = () => {
+      const words = q.value.trim().split(/\s+/).map(norm).filter(Boolean);
+      hits = !words.length ? [] : idx.map(it => {
+        const t = norm(it.t), all = t + norm(it.k) + norm(it.d);
+        if (!words.every(w => all.includes(w))) return null;
+        const sc = words.reduce((a, w) => a + (t.startsWith(w) ? 4 : t.includes(w) ? 3 : 1), 0) + (it.g === '계산기' ? .5 : 0);
+        return { ...it, sc };
+      }).filter(Boolean).sort((a, b) => b.sc - a.sc).slice(0, 8);
+      sel = 0; draw();
+      const t = norm(q.value);
+      $$('.tile').forEach(x => x.classList.toggle('hide', !!t && !norm(x.dataset.k).includes(t)));
+      $$('.sec').forEach(sec => { if ($$('.tile', sec).length) sec.style.display = $$('.tile:not(.hide)', sec).length ? '' : 'none'; });
+    };
+    if (q) {
+      q.addEventListener('input', search);
+      q.addEventListener('focus', () => { if (q.value.trim()) search(); });
+      q.addEventListener('keydown', e => {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (hits.length) { sel = (sel + (e.key === 'ArrowDown' ? 1 : hits.length - 1)) % hits.length; draw(); } }
+        else if (e.key === 'Enter') { if (hits[sel]) { e.preventDefault(); location.href = hits[sel].u; } }
+        else if (e.key === 'Escape') { list.hidden = true; q.blur(); }
+      });
+      q.addEventListener('blur', () => setTimeout(() => { if (list) list.hidden = true; q.setAttribute('aria-expanded', 'false'); }, 150));
+      document.addEventListener('keydown', e => { if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName)) { e.preventDefault(); openSearch(); } });
+    }
+    const top = $('.top');
+    const openSearch = () => { if (top) top.classList.add('sopen'); if (q) q.focus(); };
+    const sb = $('.search-btn'); if (sb) sb.addEventListener('click', () => top.classList.contains('sopen') && !q.value ? top.classList.remove('sopen') : openSearch());
+
+    // 전체 계산기 서랍(왼쪽) · 금리 패널(오른쪽 창 / 휴대폰은 아래 시트)
+    const scrim = $('.scrim');
+    const closeAll = () => { $$('.snav.open, .rail.open').forEach(el => el.classList.remove('open')); $$('[data-open]').forEach(b => b.setAttribute('aria-expanded', 'false')); if (scrim) scrim.hidden = true; document.body.classList.remove('lock'); };
+    $$('[data-open]').forEach(b => b.addEventListener('click', () => {
+      const el = document.getElementById(b.dataset.open); if (!el) return;
+      const was = el.classList.contains('open'); closeAll(); if (was) return;
+      el.classList.add('open'); b.setAttribute('aria-expanded', 'true'); if (scrim) scrim.hidden = false;
+      if (matchMedia('(max-width:1023px)').matches) document.body.classList.add('lock');
+      const f = $('a, button', el); if (f && b.dataset.open === 'snav') { const cur = $('[aria-current]', el); (cur || f).focus({ preventScroll: true }); if (cur) cur.scrollIntoView({ block: 'center' }); }
+    }));
+    $$('[data-close]').forEach(b => b.addEventListener('click', closeAll));
+    if (scrim) scrim.addEventListener('click', closeAll);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAll(); });
   }
   function fire(el) { el.dispatchEvent(new Event('change', { bubbles: true })); }
 

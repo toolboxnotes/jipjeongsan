@@ -47,7 +47,8 @@ Node.js 18 이상만 있으면 되고, 설치할 패키지는 없습니다.
 
 ```
 src/site.mjs         사이트 이름, 도메인, 계산기·안내 페이지 목록
-src/layout.mjs       페이지 틀 (head, 내비게이션, 푸터, SEO)
+src/layout.mjs       페이지 틀 (head, 헤더 검색, 왼쪽 메뉴, 오른쪽 금리 카드, 푸터, SEO)
+src/icons.mjs        선 아이콘
 src/fields.mjs       입력 컴포넌트 (금액 입력, 버튼 선택, 체크)
 src/pages/calcs.mjs  계산기별 입력 항목과 설명 문구
 src/pages/guides.mjs 법률·제도 안내 내용
