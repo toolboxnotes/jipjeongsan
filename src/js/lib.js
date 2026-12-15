@@ -62,7 +62,7 @@
   }
 
   /* ---------- 등기 비용: 국민주택채권 (주택도시기금법 시행령 제8조 [별표 1]) ---------- */
-  // [시가표준액 미만 상한, 서울·광역시 %, 그 밖의 지역 %] — 주택, 시가표준액 2천만 원 미만은 매입 의무 없음
+  // [시가표준액 미만 상한, 서울·광역시 %, 그 외 지역 %] — 주택, 시가표준액 2천만 원 미만은 매입 의무 없음
   const BOND_HOUSE = [[2e7, 0, 0], [5e7, 1.3, 1.3], [1e8, 1.9, 1.4], [1.6e8, 2.1, 1.6], [2.6e8, 2.3, 1.8], [6e8, 2.6, 2.1], [Infinity, 3.1, 2.6]];
   function housingBond(std, metro, discountPct) {
     const s = +std || 0, b = BOND_HOUSE.find(t => s < t[0]);
@@ -96,7 +96,7 @@
      (2026.12 기준 · 지방 주담대 2단계 스트레스 DSR은 금융위 2026.12.10 결정으로 2027.6.30까지 유지) */
   const REGIONS = {
     reg:   { name: '서울·경기 규제지역', stress: 3.0, cap: true },
-    metro: { name: '그 밖의 수도권', stress: 3.0, cap: true },
+    metro: { name: '그 외 수도권', stress: 3.0, cap: true },
     local: { name: '지방(비수도권)', stress: 0.75, cap: false }
   };
   function defaultLtv(region, owner, first) {
@@ -275,14 +275,14 @@
   function giftRateTax(base) { if (base <= 0) return 0; const b = GIFT_RATE.find(t => base <= t[0]); return base * b[1] / 100 - b[2]; }
   function giftTax(o) {
     const amt = +o.amount || 0, prior = +o.prior || 0, rel = o.relation || 'adult';
-    const total = amt + prior;                                   // 10년 안 같은 사람에게 받은 재산 합산
+    const total = amt + prior;                                   // 10년 이내 같은 사람에게 받은 재산 합산
     const marriage = o.marriage && ['adult', 'minor'].includes(rel) ? 1e8 : 0; // 혼인·출산 공제 (직계존속 → 직계비속)
     const deduct = min(total, GIFT_DEDUCT[rel] + marriage);
     const base = max(0, total - deduct);
     const calc = giftRateTax(base);
     const surRate = o.skip ? (rel === 'minor' && total > 20e8 ? 40 : 30) : 0;  // 세대생략 할증
     const surcharge = calc * surRate / 100;
-    // 이미 낸 세금(어림): 이전 증여분만으로 계산한 세액
+    // 이미 낸 세금(추정): 이전 증여분만으로 계산한 세액
     const priorDeduct = min(prior, GIFT_DEDUCT[rel] + marriage);
     const paid = prior ? giftRateTax(max(0, prior - priorDeduct)) * (1 + surRate / 100) * (o.report !== false ? 0.97 : 1) : 0;
     const before = max(0, calc + surcharge - paid);
@@ -375,7 +375,7 @@
     const T = type === 'three' ? JB_HEAVY : JB_GENERAL;
     let prev = 0, calc = 0, bracket = null;
     for (const [lim, r, fixed] of T) { if (base <= lim) { calc = fixed + (base - prev) * r / 100; bracket = { from: prev, rate: r, fixed }; break; } prev = lim; }
-    // 재산세 공제(어림): 종부세 과세표준에 해당하는 재산세 상당액 = 과세표준 × 재산세 공정시장가액비율 × 0.4%
+    // 재산세 공제(추정): 종부세 과세표준에 해당하는 재산세 상당액 = 과세표준 × 재산세 공정시장가액비율 × 0.4%
     const propRatio = type === 'one' ? 0.45 : 0.6;
     const propCredit = min(calc, base * propRatio * 0.004);
     const afterProp = calc - propCredit;
@@ -400,7 +400,7 @@
     seoul: { name: '서울특별시', limit: 16500 * MAN, protect: 5500 * MAN },
     dense: { name: '수도권 과밀억제권역 · 세종 · 용인 · 화성 · 김포', limit: 14500 * MAN, protect: 4800 * MAN },
     metro: { name: '광역시 · 안산 · 광주(경기) · 파주 · 이천 · 평택', limit: 8500 * MAN, protect: 2800 * MAN },
-    other: { name: '그 밖의 지역', limit: 7500 * MAN, protect: 2500 * MAN }
+    other: { name: '그 외 지역', limit: 7500 * MAN, protect: 2500 * MAN }
   };
   function smallTenant(region, deposit) {
     const r = SMALL_TENANT[region]; const d = +deposit || 0; const ok = d > 0 && d <= r.limit;
