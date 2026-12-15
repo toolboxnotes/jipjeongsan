@@ -246,14 +246,16 @@ footer a{color:var(--ink2)}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 
-/* ===== 앱 셸 (v0.9): 위 검색 · 왼쪽 전체 계산기 메뉴 · 오른쪽 금리 패널 ===== */
-.top .wrap{max-width:1440px;gap:12px}
-.gsearch{position:relative;flex:1;max-width:560px;margin-left:10px}
-.top .search{max-width:none;box-shadow:none;background:var(--fill);border-radius:12px;padding:0 14px;height:44px;gap:10px}
+/* ===== 앱 셸 (v0.10): 위 검색(⌘K) · 금리 띠 · 계산기 칩 메뉴 · 1열 ===== */
+.top .wrap{gap:12px}
+.gsearch{position:relative;flex:1;max-width:520px;margin-left:10px}
+.top .search{max-width:none;box-shadow:none;background:var(--fill);border-radius:12px;padding:0 12px 0 14px;height:42px;gap:10px}
 .top .search:focus-within{box-shadow:0 0 0 2px var(--brand);background:var(--card)}
-.top .search svg{width:19px;height:19px}
-.top .search input{font-size:15.5px;padding:0;height:100%}
+.top .search svg{width:18px;height:18px}
+.top .search input{font-size:15px;padding:0;height:100%}
 .top .search input::-webkit-search-cancel-button{display:none}
+.kbd{font-family:inherit;font-size:11.5px;font-weight:600;line-height:1;color:var(--ink3);border:1px solid var(--line);border-radius:6px;padding:4px 6px;flex:none;background:var(--card)}
+.top .search:focus-within .kbd{display:none}
 .q-list{position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--card);border-radius:16px;box-shadow:0 14px 44px rgba(0,0,0,.16);padding:6px;max-height:min(70vh,470px);overflow:auto;z-index:80}
 .q-list a{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:center;padding:9px 10px;border-radius:10px;color:var(--ink)}
 .q-list a .tag{grid-row:span 2;font-size:11px;font-weight:700;color:var(--brand);background:var(--brand-soft);border-radius:6px;padding:2px 6px}
@@ -264,79 +266,42 @@ footer a{color:var(--ink2)}
 .ibtn{display:none;width:42px;height:42px;border:0;background:transparent;border-radius:12px;color:var(--ink);align-items:center;justify-content:center;cursor:pointer;flex:none;padding:0}
 .ibtn svg{width:22px;height:22px}
 .ibtn:hover{background:var(--fill)}
-.rate-btn{display:none;align-items:center;gap:6px;height:38px;padding:0 13px;border:0;border-radius:999px;background:var(--brand-soft);color:var(--brand);font:inherit;font-weight:700;font-size:14px;cursor:pointer;flex:none}
-.rate-btn svg{width:16px;height:16px}
 .gnav{margin-left:auto}
+.logo{flex:none;white-space:nowrap}
 
-.shell{max-width:1440px;margin:0 auto;padding:0 max(18px,env(safe-area-inset-left,0px));display:grid;grid-template-columns:224px minmax(0,1fr) 284px;gap:28px;align-items:start}
-.shell>main{min-width:0;padding-bottom:24px;container-type:inline-size}
+/* 금리 띠 */
+.rbar{background:var(--card);border-bottom:1px solid var(--line)}
+.rbar .wrap{display:flex;align-items:center;gap:16px;height:38px}
+.rbar-in{display:flex;gap:20px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.rbar-in::-webkit-scrollbar{display:none}
+.rbar a{flex:none;white-space:nowrap;font-size:13px;color:var(--ink3);font-weight:500}
+.rbar a b{color:var(--ink);font-weight:700;margin-left:2px}
+.rbar a:hover{text-decoration:none}.rbar a:hover b{color:var(--brand)}
+.rbar .rbar-all{flex:none;color:var(--brand);font-weight:700;font-size:12.5px}
+
+/* 칩 메뉴 */
+main.wrap{padding-bottom:24px;container-type:inline-size}
+.cmenu{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:18px calc(-1 * max(18px,env(safe-area-inset-left,0px))) 0;padding:2px max(18px,env(safe-area-inset-left,0px));-webkit-mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 28px),transparent)}
+.cmenu::-webkit-scrollbar{display:none}
+.cmenu a{flex:none;white-space:nowrap;background:var(--card);color:var(--ink2);border-radius:999px;padding:0 15px;height:38px;display:flex;align-items:center;font-size:14.5px;font-weight:600;box-shadow:0 0 0 1px var(--line) inset}
+.cmenu a:hover{text-decoration:none;color:var(--ink);background:var(--fill)}
+.cmenu a[aria-current]{background:var(--ink);color:var(--card);box-shadow:none}
+.cmenu .chip-all{color:var(--brand);background:var(--brand-soft);box-shadow:none}
+.cmenu+.crumb{margin-top:16px}
 @container (max-width:700px){.calc{grid-template-columns:minmax(0,1fr)}}
-@container (max-width:1000px){.guide{grid-template-columns:minmax(0,1fr)}}
+@container (max-width:880px){.guide{grid-template-columns:minmax(0,1fr)}}
 
-.snav{position:sticky;top:60px;max-height:calc(100vh - 60px);overflow:auto;padding:18px 0 28px;scrollbar-width:thin}
-.snav-head{display:none;align-items:center;justify-content:space-between;padding:4px 0 6px}
-.snav-head b{font-size:18px}
-.snav-t{font-size:12.5px;font-weight:700;color:var(--ink3);margin:18px 10px 6px}
-.snav-head+.snav-t{margin-top:6px}
-.snav a{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:12px;color:var(--ink2);font-weight:600;font-size:14.5px;min-height:42px;line-height:1.3}
-.snav a:hover{background:var(--card);color:var(--ink);text-decoration:none}
-.snav a[aria-current]{background:var(--card);color:var(--brand);box-shadow:0 1px 4px rgba(0,0,0,.04)}
-.snav .ic{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--card);color:var(--ink2);flex:none}
-.snav .ic svg{width:16px;height:16px}
-.snav a[aria-current] .ic{background:var(--brand-soft);color:var(--brand)}
-.snav .ic.dot::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--ink3)}
-
-.rail{position:sticky;top:60px;padding:24px 0 28px;display:flex;flex-direction:column;gap:12px}
-.rail-card{background:var(--card);border-radius:20px;padding:16px 18px 10px}
-.rail-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.rail-head b{font-size:15.5px}
-.rail-cap{margin:0 0 6px;font-size:12.5px;color:var(--ink3)}
-.rates a{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);color:var(--ink)}
-.rates a:first-child{border-top:0}
-.rates a:hover{text-decoration:none}
-.rates a:hover b{color:var(--brand)}
-.rk{display:flex;flex-direction:column;font-size:13.5px;font-weight:600;color:var(--ink2);line-height:1.35}
-.rk small{font-size:11.5px;color:var(--ink3);font-weight:500}
-.rates b{font-size:16px;font-weight:800;letter-spacing:-.4px;white-space:nowrap}
-.rail-sub{display:block;font-size:14.5px;margin-bottom:2px}
-.chg{display:block;padding:8px 0;border-top:1px solid var(--line);color:var(--ink);font-size:13.5px;line-height:1.45}
-.chg:first-of-type{border-top:0}
-.chg time{display:block;font-size:12px;color:var(--ink3);font-weight:600}
-.chg:hover{text-decoration:none;color:var(--brand)}
-.rail .more{display:block;padding:8px 0 6px;font-size:13.5px;font-weight:700}
-.scrim{position:fixed;inset:0;background:rgba(10,14,20,.38);z-index:60}
-.home-figs{display:none}
-
-/* 1280 미만: 금리 패널은 버튼으로 여는 떠 있는 창 */
-@media (max-width:1279px){
-  .shell{grid-template-columns:216px minmax(0,1fr)}
-  .rate-btn{display:inline-flex}
-  .rail{display:none;position:fixed;top:66px;right:16px;width:340px;max-height:calc(100vh - 82px);overflow:auto;z-index:65;padding:0;filter:drop-shadow(0 16px 40px rgba(0,0,0,.18))}
-  .rail.open{display:flex}
-  .rail .ibtn{display:flex;width:34px;height:34px;margin:-6px -8px -6px 0}
-  .home-figs{display:block}
-}
-/* 1024 미만: 메뉴는 왼쪽에서 나오는 서랍 */
-@media (max-width:1023px){
-  .shell{grid-template-columns:minmax(0,1fr)}
-  .menu-btn{display:flex;margin-left:-8px}
-  .snav{position:fixed;top:0;left:0;bottom:0;width:min(312px,86vw);max-height:none;background:var(--bg);z-index:70;padding:12px 16px 32px;transform:translateX(-105%);transition:transform .25s cubic-bezier(.2,.8,.2,1);visibility:hidden}
-  .snav.open{transform:none;visibility:visible}
-  .snav-head{display:flex}
-  .snav .ibtn{display:flex}
-}
-/* 휴대폰: 검색은 아이콘으로 열고(홈은 항상 보임), 금리 패널은 아래에서 올라오는 시트 */
+/* 휴대폰: 검색은 아이콘으로 열고(홈은 항상 보임) */
 @media (max-width:760px){
   .top .gnav{display:none}
   .gsearch{display:none;margin:0}
-  .search-btn{display:flex;margin-left:auto}
-  .top.sopen .wrap,.is-home .top .wrap{flex-wrap:wrap;height:auto;min-height:60px;padding-bottom:10px;row-gap:0}
+  .search-btn{display:flex;margin-left:auto;margin-right:-8px}
+  .top.sopen .wrap,.is-home .top .wrap{flex-wrap:wrap;height:auto;min-height:60px;padding-top:8px;padding-bottom:10px;row-gap:8px}
   .top.sopen .gsearch,.is-home .top .gsearch{display:block;order:9;flex-basis:100%;max-width:none}
   .is-home .search-btn{display:none}
-  .is-home .rate-btn{margin-left:auto}
-  .rail{top:auto;left:0;right:0;bottom:0;width:auto;max-height:82vh;border-radius:22px 22px 0 0;background:var(--bg);padding:12px 12px max(16px,env(safe-area-inset-bottom,0px));filter:none;box-shadow:0 -10px 40px rgba(0,0,0,.2)}
-  .rate-btn{padding:0 11px}
+  .kbd{display:none}
+  .rbar .rbar-all{display:none}
+  .rbar-in{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent)}
+  .cmenu{margin-top:14px}
+  .cmenu a{height:36px;font-size:14px;padding:0 13px}
 }
-body.lock{overflow:hidden}
-.logo{flex:none;white-space:nowrap}
-.rates a{gap:10px}.rates .rk{min-width:0}.rates b{white-space:nowrap;flex:none}

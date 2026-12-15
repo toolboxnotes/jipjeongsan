@@ -28,7 +28,7 @@ add('/', page({
   path: '/', home: true, desc: `취득세, 중개보수(복비), 주택담보대출 한도(LTV·DSR), 대출 이자, 전월세 전환, 보증금 안전 체크, 재산세, 양도세, 청약 가점을 쉽고 빠르게 계산하세요. ${SITE.updatedKo} 기준.`,
   body: `<section class="hero"><h1>집 살 때, 빌릴 때, 팔 때<br><em>얼마인지 바로</em> 계산</h1>
 <p class="lead">어려운 용어 없이, 숫자 몇 개만 넣으면 끝. 모든 결과에 법 조문과 계산식을 함께 보여 드립니다.</p>
-<div class="figs-wrap home-figs"><p class="figs-cap">지금 적용되는 숫자 · ${SITE.updatedKo} 기준</p><div class="figs">${FIGS.map(([k, v, s, u]) => `<a href="${u}"><span class="fk">${k}</span><b class="fv">${v}</b><small>${s}</small></a>`).join('')}</div></div></section>
+<div class="figs-wrap" id="figs"><p class="figs-cap">지금 적용되는 숫자 · ${SITE.updatedKo} 기준</p><div class="figs">${FIGS.map(([k, v, s, u]) => `<a href="${u}"><span class="fk">${k}</span><b class="fv">${v}</b><small>${s}</small></a>`).join('')}</div></div></section>
 ${GROUPS.map(g => `<section class="sec"><div class="sec-title"><h2>${g.title}</h2><p>${g.desc}</p></div><div class="tiles">${g.items.map(tile).join('')}</div></section>`).join('')}
 <section><div class="sec-title"><h2>최근 바뀐 제도</h2><p><a href="/law/changes-2027/">2027년 달라지는 제도 →</a></p></div>
 <div class="news">${CHANGES.map(([d, t]) => `<a href="/law/changes-2026/"><time>${d}</time><span>${t}</span></a>`).join('')}</div></section>`,

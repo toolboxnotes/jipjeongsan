@@ -71,7 +71,7 @@
   function init() {
     initShare();
     $$('.money input').forEach(el => { fmtMoney(el); el.addEventListener('input', () => fmtMoney(el)); el.addEventListener('focus', () => setTimeout(() => el.select(), 0)); });
-    $$('.chips').forEach(box => box.addEventListener('click', e => {
+    $$('.cmenu').forEach(box => box.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return; const id = box.dataset.for, add = +b.dataset.add;
       setMoney(id, add ? U.money(id) + add : 0); fire(box);
     }));
@@ -124,19 +124,17 @@
     const openSearch = () => { if (top) top.classList.add('sopen'); if (q) q.focus(); };
     const sb = $('.search-btn'); if (sb) sb.addEventListener('click', () => top.classList.contains('sopen') && !q.value ? top.classList.remove('sopen') : openSearch());
 
-    // 전체 계산기 서랍(왼쪽) · 금리 패널(오른쪽 창 / 휴대폰은 아래 시트)
-    const scrim = $('.scrim');
-    const closeAll = () => { $$('.snav.open, .rail.open').forEach(el => el.classList.remove('open')); $$('[data-open]').forEach(b => b.setAttribute('aria-expanded', 'false')); if (scrim) scrim.hidden = true; document.body.classList.remove('lock'); };
-    $$('[data-open]').forEach(b => b.addEventListener('click', () => {
-      const el = document.getElementById(b.dataset.open); if (!el) return;
-      const was = el.classList.contains('open'); closeAll(); if (was) return;
-      el.classList.add('open'); b.setAttribute('aria-expanded', 'true'); if (scrim) scrim.hidden = false;
-      if (matchMedia('(max-width:1023px)').matches) document.body.classList.add('lock');
-      const f = $('a, button', el); if (f && b.dataset.open === 'snav') { const cur = $('[aria-current]', el); (cur || f).focus({ preventScroll: true }); if (cur) cur.scrollIntoView({ block: 'center' }); }
-    }));
-    $$('[data-close]').forEach(b => b.addEventListener('click', closeAll));
-    if (scrim) scrim.addEventListener('click', closeAll);
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAll(); });
+    // ⌘K / Ctrl+K: 어디서든 검색 열기 (맥이 아니면 표시도 Ctrl K)
+    const kbd = $('.kbd'); if (kbd && !/Mac|iP/.test(navigator.platform || navigator.userAgent)) kbd.textContent = 'Ctrl K';
+    document.addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearch(); } });
+
+    // 칩 메뉴: 지금 페이지 칩이 보이도록 가로 위치 맞추기, 마우스 휠로 가로 이동
+    const chips = $('.cmenu');
+    if (chips) {
+      const cur = $('[aria-current]', chips);
+      if (cur) chips.scrollLeft = cur.offsetLeft - chips.clientWidth / 2 + cur.offsetWidth / 2;
+      chips.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && chips.scrollWidth > chips.clientWidth) { const max = chips.scrollWidth - chips.clientWidth; const next = chips.scrollLeft + e.deltaY; if ((e.deltaY < 0 && chips.scrollLeft > 0) || (e.deltaY > 0 && chips.scrollLeft < max)) { e.preventDefault(); chips.scrollLeft = next; } } }, { passive: false });
+    }
   }
   function fire(el) { el.dispatchEvent(new Event('change', { bubbles: true })); }
 
