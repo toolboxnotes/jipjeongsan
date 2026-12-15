@@ -4,8 +4,11 @@ export const SITE = {
   tagline: '집 살 때·빌릴 때·팔 때, 얼마인지 바로 계산',
   homeTitle: '부동산 계산기 — 대출이자·DSR·양도세·취득세·평수',
   url: 'https://jipsem.toolboxnotes.com', // canonical·sitemap에 사용 (2026-12-12 하위 도메인으로 결정)
-  updated: '2026-12-12',
-  updatedKo: '2026년 12월 12일'
+  updated: '2026-12-15',
+  updatedKo: '2026년 12월 15일',
+  // Cloudflare Web Analytics 토큰. DNS 전용(회색 구름)이라 자동 삽입이 안 되므로 직접 넣는다.
+  // Cloudflare Pages 환경 변수 CF_BEACON_TOKEN 으로 넣거나 여기에 적는다. 비어 있으면 스크립트를 넣지 않는다.
+  cfBeacon: (typeof process !== 'undefined' && process.env.CF_BEACON_TOKEN) || ''
 };
 
 // 계산기 목록 — 홈 화면 타일과 관련 링크에 사용

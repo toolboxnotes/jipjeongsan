@@ -60,7 +60,7 @@ build.mjs            dist/ 생성
 
 ## 배포
 
-하위 도메인 **`jipsem.toolboxnotes.com`** (Cloudflare Pages 별도 프로젝트, 빌드 명령 `npm run build`, 출력 폴더 `dist`, CNAME은 DNS 전용). 자세한 순서는 `docs/DEVELOPMENT.md` §9, 남은 작업 전체는 §12.
+하위 도메인 **`jipsem.toolboxnotes.com`** (Cloudflare Pages 별도 프로젝트, 빌드 명령 `npm run build`, 출력 폴더 `dist`, CNAME은 DNS 전용, 통계는 환경 변수 `CF_BEACON_TOKEN`). 자세한 순서는 `docs/DEVELOPMENT.md` §9, 남은 작업 전체는 §12.
 
 ## 정기적으로 확인할 규정 (기준일 2026-11-17)
 

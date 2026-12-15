@@ -44,6 +44,7 @@ ${body}
 <script src="/assets/lib.js"></script>
 <script src="/assets/ui.js"></script>
 <script src="/assets/pages.js"></script>
+${SITE.cfBeacon ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${String(SITE.cfBeacon).replace(/[^\w-]/g, '')}"}'></script>` : ''}
 </body>
 </html>
 `;
