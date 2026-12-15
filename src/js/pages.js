@@ -23,7 +23,7 @@
     else if (mid) out.push({ law: '지방세법', art: '제11조', t: '6억~9억 원 구간 세율', f: `${eok(o.price)} × 2 ÷ 3 − 3 = ${U.pct(a.rate, 4)} → ${U.kor(o.price)} × ${U.pct(a.rate, 4)} = ${U.won(a.acq)}` });
     else out.push({ law: '지방세법', art: '제11조', t: '취득세', f: `${U.kor(o.price)} × ${U.pct(a.rate, 4)} = ${U.won(a.acq)}` });
     if (a.relief) out.push({ law: '지방세특례제한법', art: '제36조의3', t: `생애최초 감면 ${U.won(a.relief)} (최대 ${a.reliefCap / 1e4}만 원${a.reliefCap > 2e6 ? ' · 인구감소지역' : ''})` });
-    out.push({ law: '지방세법', art: '제151조', t: '지방교육세', f: `${U.kor(o.price)} × ${U.pct(a.edu, 4)} = ${U.won(a.eduTax)}` });
+    out.push({ law: '지방세법', art: '제151조', t: '지방교육세' + (a.relief ? ' (취득세 감면 비율만큼 함께 줄여 계산)' : ''), f: a.relief ? `${U.kor(o.price)} × ${U.pct(a.edu, 4)} = ${U.won(Math.floor(o.price * a.edu / 100))} → × 감면 후 취득세 비율 ${U.pct(a.acqNet / a.acq * 100, 1)} = ${U.won(a.eduTax)}` : `${U.kor(o.price)} × ${U.pct(a.edu, 4)} = ${U.won(a.eduTax)}` });
     return out;
   }
 
