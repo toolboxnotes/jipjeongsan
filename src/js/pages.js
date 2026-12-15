@@ -273,7 +273,8 @@
       U.run(() => {
         const spouse = U.seg('spouse') === '1', children = +U.seg('children'), estate = U.money('estate');
         show('w-parents', children === 0); show('w-spouseget', spouse); show('w-house', U.chk('cohabit'));
-        const r = JL.inheritanceTax({ estate, spouse, children, parents: children ? 0 : +U.seg('parents'), debt: U.money('debt'), funeral: U.money('funeral'), financial: U.money('financial'), spouseGet: U.money('spouseGet'), cohabit: U.chk('cohabit'), house: U.money('house'), prior: U.money('prior'), paidGift: U.money('paidGift'), report: U.chk('report') });
+        const r = JL.inheritanceTax({ estate, spouse, children, parents: children ? 0 : +U.seg('parents'), debt: U.money('debt'), funeral: U.money('funeral'), financial: U.money('financial'), spouseGet: U.money('spouseGet'), cohabit: U.chk('cohabit'), house: U.money('house'), prior: U.money('prior'), paidGift: U.money('paidGift'), report: U.chk('report'), minorYears: U.num('minorYears'), elders: U.num('elders'), disabledYears: U.num('disabledYears'), skipShare: U.num('skipShare'), skipMinor40: U.chk('skipMinor40') });
+        U.enable('skipMinor40', U.num('skipShare') > 0);
         big(r.tax);
         const free = r.personal + r.spouseDed + r.finDed + r.houseDed;
         if (!r.tax) U.say($('rs'), `공제가 <b>${U.short(r.sum)}</b>이라 <b>상속세가 없어요</b>.` + (r.base > 0 ? '<br>과세표준이 아주 적어 내지 않아도 돼요(과세최저한 50만 원).' : ''), 'g');
@@ -284,24 +285,26 @@
           (r.estate - r.net) ? { k: '빚·장례비', sub: `장례비 ${U.short(r.funeral)} 포함`, v: '−' + U.won(r.estate - r.net) } : null,
           r.prior ? { k: '사전증여 합산', sub: '10년 안에 미리 준 재산', v: '+' + U.won(r.prior) } : null,
           { k: '상속세 과세가액', v: U.won(r.value) },
-          { k: r.lump ? '일괄공제' : r.spouseAlone ? '기초공제 (배우자 단독)' : '기초 + 자녀 공제', sub: r.lump ? '기초 2억 + 자녀 공제보다 커서 5억' : '', v: '−' + U.won(r.personal), c: C.c1 },
+          { k: r.lump ? '일괄공제' : r.spouseAlone ? '기초 + 인적공제 (배우자 단독)' : '기초 + 인적공제', sub: r.lump ? `기초 2억 + 인적공제 ${U.short(r.otherPersonal)}보다 커서 5억` : [children ? `자녀 ${U.short(children * 5e7)}` : '', r.minorDed ? `미성년 ${U.short(r.minorDed)}` : '', r.elderDed ? `연로 ${U.short(r.elderDed)}` : '', r.disDed ? `장애인 ${U.short(r.disDed)}` : ''].filter(Boolean).join(' · '), v: '−' + U.won(r.personal), c: C.c1 },
           r.spouseDed ? { k: '배우자 상속공제', sub: `법정상속분 ${Math.round(r.share * 100)}% · 최소 5억, 최대 30억`, v: '−' + U.won(r.spouseDed), c: C.c1 } : null,
           r.finDed ? { k: '금융재산 공제', v: '−' + U.won(r.finDed), c: C.c1 } : null,
           r.houseDed ? { k: '동거주택 공제', sub: '최대 6억', v: '−' + U.won(r.houseDed), c: C.c1 } : null,
           r.capped && r.prior ? { k: '공제 한도 적용', sub: '과세가액 − 사전증여', v: U.won(r.deduct) } : null,
           { k: '과세표준', v: U.won(r.base) },
           r.calc ? { k: '산출세액', sub: r.bracket ? `${r.bracket[1]}% 구간` : '', v: U.won(r.calc) } : null,
+          r.surcharge ? { k: '세대생략 할증', sub: `손자녀 몫 ${Math.round(r.skipShare * 100)}% × ${r.surRate}%`, v: '+' + U.won(r.surcharge) } : null,
           r.giftCredit ? { k: '이미 낸 증여세', v: '−' + U.won(r.giftCredit) } : null,
           r.credit ? { k: '신고세액공제', sub: '3%', v: '−' + U.won(r.credit) } : null,
           { k: '내야 할 상속세', v: U.won(r.tax), tot: true }
         ]);
         const b = [{ law: '상속세 및 증여세법', art: '제13조', t: '상속세 과세가액', f: `${U.kor(r.estate)} − 빚·장례비 ${U.kor(r.estate - r.net)}${r.prior ? ` + 사전증여 ${U.kor(r.prior)}` : ''} = ${U.won(r.value)}` },
-          { law: '상속세 및 증여세법', art: r.lump ? '제21조' : '제18조', t: r.lump ? '일괄공제 5억 원' : `기초공제 2억 원${children ? ` + 자녀 ${children}명 × 5천만 원` : ''}` }];
+          { law: '상속세 및 증여세법', art: r.lump ? '제21조' : '제18조', t: r.lump ? '일괄공제 5억 원' : `기초공제 2억 원 + 인적공제 ${U.won(r.otherPersonal)}`, f: r.lump ? '' : '자녀 1인당 5천만 · 미성년 1년 1천만 · 65세 이상 5천만 · 장애인 기대여명 1년 1천만 (제20조)' }];
         if (r.spouseDed) b.push({ law: '상속세 및 증여세법', art: '제19조', t: '배우자 상속공제', f: `min(${U.kor(r.net)} × ${(r.share * 100).toFixed(1)}%, 30억) → 최소 5억 = ${U.won(r.spouseDed)}` });
         if (r.finDed) b.push({ law: '상속세 및 증여세법', art: '제22조', t: `금융재산 상속공제 ${U.won(r.finDed)}` });
         if (r.houseDed) b.push({ law: '상속세 및 증여세법', art: '제23조의2', t: `동거주택 상속공제 ${U.won(r.houseDed)}` });
         if (r.capped && r.prior) b.push({ law: '상속세 및 증여세법', art: '제24조', t: '공제 적용 한도', f: `${U.won(r.value)} − 사전증여 ${U.won(r.prior)} = ${U.won(r.limit)}` });
         if (r.bracket) b.push({ law: '상속세 및 증여세법', art: '제26조', t: '세율', f: `${U.won(r.base)} × ${r.bracket[1]}% − 누진공제 ${U.won(r.bracket[2])} = ${U.won(r.calc)}` });
+        if (r.surcharge) b.push({ law: '상속세 및 증여세법', art: '제27조', t: '세대생략 할증', f: `${U.won(r.calc)} × ${Math.round(r.skipShare * 100)}% × ${r.surRate}% = ${U.won(r.surcharge)}` });
         if (r.credit) b.push({ law: '상속세 및 증여세법', art: '제69조', t: '신고세액공제 3% (돌아가신 달 말일부터 6개월 안 신고)' });
         U.basis(b);
       });

@@ -60,3 +60,12 @@ t('상속세 배우자 단독 상속은 일괄공제 불가 (기초 2억)', () =
 t('금융재산 공제 구간', () => { assert.equal(J.financialDeduct(1.5e7), 1.5e7); assert.equal(J.financialDeduct(8e7), 2e7); assert.equal(J.financialDeduct(3e8), 6e7); assert.equal(J.financialDeduct(20e8), 2e8); });
 t('장례비 최소 500만·최대 1천만', () => { assert.equal(J.inheritanceTax({ estate: 10e8, children: 1, funeral: 0 }).funeral, 5e6); assert.equal(J.inheritanceTax({ estate: 10e8, children: 1, funeral: 3e7 }).funeral, 1e7); });
 t('상속세 공제 종합한도: 사전증여분은 공제 못 받음', () => { const r = J.inheritanceTax({ estate: 3e8, children: 1, prior: 4e8 }); assert.equal(r.limit, 3e8); assert.equal(r.base, 4e8); });
+t('상속세 인적공제: 자녀 2 + 미성년 13년 + 연로 1 → 2억+1억+1.3억+0.5억=4.8억 < 일괄 5억, 장애인 20년 더하면 6.8억', () => {
+  assert.equal(J.inheritanceTax({ estate: 20e8, children: 2, minorYears: 13, elders: 1 }).personal, 5e8);
+  const r = J.inheritanceTax({ estate: 20e8, children: 2, minorYears: 13, elders: 1, disabledYears: 20 }); assert.equal(r.personal, 6.8e8); assert.equal(r.lump, false);
+});
+t('상속세 세대생략 할증: 손자녀 몫 50% × 30%', () => {
+  const a = J.inheritanceTax({ estate: 20e8, children: 2, report: false }), b = J.inheritanceTax({ estate: 20e8, children: 2, report: false, skipShare: 50 });
+  assert.equal(b.surcharge, Math.floor(a.calc * 0.5 * 0.3)); assert.ok(Math.abs(b.tax - (a.calc + b.surcharge)) <= 10);
+  assert.equal(J.inheritanceTax({ estate: 50e8, children: 1, skipShare: 100, skipMinor40: true }).surRate, 40);
+});

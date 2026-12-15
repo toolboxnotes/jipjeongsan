@@ -9,7 +9,7 @@
 ```bash
 npm run build   # dist/ 생성 (29개 페이지 + sitemap.xml + robots.txt)
 npm run serve   # 로컬 미리보기 http://localhost:8080
-npm test        # 계산 엔진 단위 테스트 (검증 사례 52개)
+npm test        # 계산 엔진 단위 테스트 (검증 사례 54개)
 ```
 
 Node.js 18 이상만 있으면 되고, 설치할 패키지는 없습니다.

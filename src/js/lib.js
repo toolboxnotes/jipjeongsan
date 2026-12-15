@@ -225,7 +225,11 @@
     const value = net + prior;                                         // 상속세 과세가액
     // 인적공제: 배우자 혼자 상속하면 일괄공제 불가 (기초공제 2억 + 그 밖의 인적공제만)
     const spouseAlone = spouse && kids === 0 && parents === 0;
-    const basic = 2e8 + kids * 5e7;
+    const minorDed = max(0, floor(+o.minorYears || 0)) * 1e7;          // 미성년자: 19세까지 남은 햇수 × 1천만 (제20조①2)
+    const elderDed = max(0, floor(+o.elders || 0)) * 5e7;             // 65세 이상 동거가족·상속인(배우자 제외) × 5천만 (제20조①3)
+    const disDed = max(0, floor(+o.disabledYears || 0)) * 1e7;        // 장애인: 기대여명 햇수 × 1천만 (제20조①4)
+    const otherPersonal = kids * 5e7 + minorDed + elderDed + disDed;
+    const basic = 2e8 + otherPersonal;
     const personal = spouseAlone ? basic : max(5e8, basic);
     const lump = !spouseAlone && personal === 5e8;
     // 배우자 법정상속분: 배우자 1.5 : 자녀(없으면 부모) 각 1
@@ -242,12 +246,15 @@
     const base = max(0, value - deduct);
     const calc = base > 0 ? giftRateTax(base) : 0;
     const bracket = base > 0 ? GIFT_RATE.find(t => base <= t[0]) : null;
-    const giftCredit = min(calc, paidGift);                            // 이미 낸 증여세 공제
-    const before = max(0, calc - giftCredit);
+    const skipShare = min(100, max(0, +o.skipShare || 0)) / 100;      // 세대생략 할증 (제27조): 손자녀 등이 받는 몫
+    const surRate = skipShare ? (o.skipMinor40 ? 40 : 30) : 0;
+    const surcharge = calc * skipShare * surRate / 100;
+    const giftCredit = min(calc + surcharge, paidGift);                            // 이미 낸 증여세 공제
+    const before = max(0, calc + surcharge - giftCredit);
     const credit = o.report !== false ? before * 0.03 : 0;
     let tax = floor(max(0, before - credit) / 10) * 10;
     if (tax < 5e5 && calc < 5e5) tax = 0;                              // 과세최저한 50만 원
-    return { estate, net, funeral, value, prior, personal, lump, spouseAlone, share, spouseCap, spouseDed, finDed, houseDed, sum, limit, deduct, capped: sum > limit, base, calc: floor(calc), bracket, giftCredit, credit: floor(credit), tax };
+    return { minorDed, elderDed, disDed, otherPersonal, skipShare, surRate, surcharge: floor(surcharge), estate, net, funeral, value, prior, personal, lump, spouseAlone, share, spouseCap, spouseDed, finDed, houseDed, sum, limit, deduct, capped: sum > limit, base, calc: floor(calc), bracket, giftCredit, credit: floor(credit), tax };
   }
 
   /* ---------- 종합부동산세 (종합부동산세법 제8·9조, 시행령 제2조의4) ----------
