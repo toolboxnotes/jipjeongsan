@@ -14,9 +14,9 @@ export function numf(id, label, value, unit, { n, help = '', step = 'any', min =
   return `<div class="step"${wrap ? ` id="${wrap}"` : ''}>${head(id, label, n, help)}
 <div class="numf"><input id="${id}" type="number" inputmode="decimal" step="${step}" min="${min}"${max !== '' ? ` max="${max}"` : ''} value="${value}"><span class="u">${unit}</span></div></div>`;
 }
-export function seg(id, label, opts, value, { n, help = '', wrap = '' } = {}) {
+export function seg(id, label, opts, value, { n, help = '', wrap = '', autoYear = false } = {}) {
   return `<div class="step"${wrap ? ` id="${wrap}"` : ''}>${head(id, label, n, help, 'div')}
-<div class="seg" id="${id}" data-value="${esc(value)}" role="group" aria-label="${esc(label)}">${opts.map(([v, t, s]) => `<button type="button" data-v="${esc(v)}"${String(v) === String(value) ? ' class="on"' : ''}>${t}${s ? `<small>${s}</small>` : ''}</button>`).join('')}</div></div>`;
+<div class="seg" id="${id}" data-value="${esc(value)}"${autoYear ? ' data-auto-year' : ''} role="group" aria-label="${esc(label)}">${opts.map(([v, t, s]) => `<button type="button" data-v="${esc(v)}"${String(v) === String(value) ? ' class="on"' : ''}>${t}${s ? `<small>${s}</small>` : ''}</button>`).join('')}</div></div>`;
 }
 export function tog(id, text, small = '', checked = false) {
   return `<label class="tog" id="w-${id}"><input type="checkbox" id="${id}"${checked ? ' checked' : ''}><span>${text}${small ? `<small>${small}</small>` : ''}</span></label>`;

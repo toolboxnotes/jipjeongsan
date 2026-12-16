@@ -122,7 +122,7 @@
       if (!U.restored) sync(); else U.enable('first', U.seg('owner') === 'none');
       U.run(() => {
         const region = U.seg('region'), price = U.money('price'), inc = U.money('income'), ex = U.money('existing');
-        const rate = U.num('rate'), st = U.num('stress'), ltv = U.num('ltv'), dsr = +U.seg('dsr'), years = U.num('years');
+        const rate = U.num('rate'), st = U.num('stress'), ltv = U.num('ltv'), dsr = +U.seg('dsr'), months = Math.max(12, Math.round(U.num('months'))), years = months / 12;
         show('w-roomded', U.chk('room'));
         const roomDeduct = U.chk('room') ? U.money('roomded') : 0;
         const r = JL.loanLimit({ price, income: inc, existing: ex, rate, years, ltv, stress: st, dsr, cap: JL.REGIONS[region].cap, roomDeduct });
@@ -134,12 +134,12 @@
         U.lines($('rl'), r.items.map(i => ({ k: (i === r.bind ? '● ' : '') + i.name, sub: i.key === 'ltv' ? `집값 × ${ltv}%${roomDeduct ? ` − 방공제 ${U.short(roomDeduct)}` : ''}` : i.key === 'dsr' ? `심사 금리 ${U.pct(rate + st)} 기준` : (isFinite(i.v) ? '수도권·규제지역 주담대 상한' : '지방은 상한 없음'), v: isFinite(i.v) ? U.short(i.v) : '없음', c: i === r.bind ? C.c1 : null })));
         const mp = JL.pmt(lim, rate, r.months);
         U.lines($('rl2'), [
-          { k: '이 한도로 대출 시 월 상환액', sub: `원리금균등 · ${years}년 · ${U.pct(rate)}`, v: U.won(mp) },
+          { k: '이 한도로 대출 시 월 상환액', sub: `원리금균등 · ${months}개월 · ${U.pct(rate)}`, v: U.won(mp) },
           { k: '실제 DSR', v: inc ? U.pct((mp * 12 + ex) / inc * 100, 1) : '-' }
         ]);
         U.basis([
           { t: '<b>LTV</b> (은행업감독규정 별표 18 · 10.15 대책)', f: `${U.kor(price)} × ${ltv}%${roomDeduct ? ` − 방공제 ${U.short(roomDeduct)}` : ''} = ${U.short(r.items[0].v)}` },
-          { t: '<b>스트레스 DSR</b> (금융위원회 행정지도 · 2026 하반기 운영방안)', f: `${U.kor(inc)} × ${dsr}% − ${U.kor(ex)} = 1년 ${U.short(r.room)} → ${U.pct(rate)} + ${st}%p, ${years}년 원리금균등 = ${U.short(r.items[1].v)}` },
+          { t: '<b>스트레스 DSR</b> (금융위원회 행정지도 · 2026 하반기 운영방안)', f: `${U.kor(inc)} × ${dsr}% − ${U.kor(ex)} = 1년 ${U.short(r.room)} → ${U.pct(rate)} + ${st}%p, ${months}개월 원리금균등 = ${U.short(r.items[1].v)}` },
           JL.REGIONS[region].cap ? { t: '<b>한도 상한</b> (10.15 대책)', f: `집값 ${U.short(price)} → 최대 ${U.short(JL.loanCap(price))}` } : null
         ].filter(Boolean));
       });

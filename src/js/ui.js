@@ -169,5 +169,13 @@
     }
   };
   window.U = U;
-  document.addEventListener('DOMContentLoaded', () => { restore(); init(); const p = document.body.dataset.page; if (p && window.PAGES && PAGES[p]) PAGES[p](); });
+  // 연도 선택: 오늘 날짜의 연도를 기본으로 (선택지 중 오늘 이전 가장 늦은 해). 공유 링크 값이 있으면 restore()가 덮어씀
+  function autoYear() {
+    const y = new Date().getFullYear();
+    $$('.seg[data-auto-year]').forEach(box => {
+      const vs = $$('button', box).map(b => +b.dataset.v).filter(v => v <= y);
+      if (vs.length) U.setSeg(box.id, String(Math.max(...vs)));
+    });
+  }
+  document.addEventListener('DOMContentLoaded', () => { autoYear(); restore(); init(); const p = document.body.dataset.page; if (p && window.PAGES && PAGES[p]) PAGES[p](); });
 })();
