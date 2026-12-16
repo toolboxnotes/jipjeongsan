@@ -14,7 +14,7 @@ export const SITE = {
   ogImage: '/assets/og.png',
   // 검색엔진 소유 확인 태그 값 (content="..." 안의 값만). 환경 변수가 있으면 그것을 씁니다. 비어 있으면 태그를 넣지 않습니다.
   naverVerify: (typeof process !== 'undefined' && process.env.NAVER_SITE_VERIFICATION) || '',
-  bingVerify: (typeof process !== 'undefined' && process.env.BING_SITE_VERIFICATION) || '',
+  bingVerify: (typeof process !== 'undefined' && process.env.BING_SITE_VERIFICATION) || '22BD03982F7392738427B4281C2FF676', // Bing Webmaster 계정 공통 값 (Site Lens와 같음, 공개 값)
   // IndexNow 키 — dist/<키>.txt 로 출력. Bing·네이버 등에 새·변경 URL을 알릴 때 사용 (비밀 값 아님)
   indexNowKey: 'b7e4c2a91f3d4e8a9c6b5d2e1f0a7c3b',
   // 운영자 (구조화 데이터 publisher, 소개 페이지)
