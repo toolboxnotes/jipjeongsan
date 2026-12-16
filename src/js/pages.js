@@ -114,12 +114,13 @@
         const region = U.seg('region'), owner = U.seg('owner');
         U.enable('first', owner === 'none');
         $('ltv').value = JL.defaultLtv(region, owner, U.chk('first'));
-        $('stress').value = JL.stressFor(region, U.seg('ratetype'));
+        const rt = U.seg('ratetype'); show('w-fixper', rt === 'mixed' || rt === 'periodic');
+        $('stress').value = JL.stressFor(region, rt, U.seg('fixper'));
         if (!U.chk('room')) return; U.setMoney('roomded', { reg: 55000000, metro: 48000000, local: 28000000 }[region]); $('roomded').dispatchEvent(new Event('input', { bubbles: true }));
       };
-      ['region', 'owner', 'ratetype'].forEach(id => $(id).addEventListener('change', sync));
+      ['region', 'owner', 'ratetype', 'fixper'].forEach(id => $(id).addEventListener('change', sync));
       $('first').addEventListener('change', sync); $('room').addEventListener('change', sync);
-      if (!U.restored) sync(); else U.enable('first', U.seg('owner') === 'none');
+      if (!U.restored) sync(); else { U.enable('first', U.seg('owner') === 'none'); const rt = U.seg('ratetype'); show('w-fixper', rt === 'mixed' || rt === 'periodic'); }
       U.run(() => {
         const region = U.seg('region'), price = U.money('price'), inc = U.money('income'), ex = U.money('existing');
         const rate = U.num('rate'), st = U.num('stress'), ltv = U.num('ltv'), dsr = +U.seg('dsr'), months = Math.max(12, Math.round(U.num('months'))), years = months / 12;
@@ -276,10 +277,36 @@
       let touched = U.restored;
       $('rate').addEventListener('input', () => touched = true);
       let last = '';
+      // 보금자리론: 유형·기간·우대 → 금리 자동, 한도 = min(유형 한도, LTV, DTI 60%)
+      const bogeumView = gtype => {
+        ['dual', 'single', 'under25', 'married'].forEach(id => U.enable(id, false));
+        const key = ['bogeum', gtype, U.seg('gyears')].join('/'); if (key !== last) { if (last) touched = false; last = key; }
+        const o = { type: gtype, income: U.money('income'), price: U.money('price'), region: U.seg('region'), years: +U.seg('gyears'), kids: +U.seg('kids'), extra: U.num('extra') };
+        if (!touched) $('rate').value = JL.bogeumjari(o).autoRate.toFixed(2);
+        const r = JL.bogeumjari({ ...o, rate: U.num('rate') });
+        big(r.limit);
+        if (!r.ok) U.say($('rs'), `<b>보금자리론 ${r.name}</b> 조건에 맞지 않습니다.<br>${r.issues.join('<br>')}`, 'w');
+        else U.say($('rs'), `<b>보금자리론 ${r.name}</b>${/[최초]$|가구$|\)$/.test(r.name) ? '로' : '으로'} 최대 <b>${U.short(r.limit)}</b>을 연 ${r.rate.toFixed(2)}% 고정금리로 받을 수 있습니다.<br>${r.years}년 원리금균등으로 갚으면 매달 <b>${U.short(r.monthly)}</b>입니다.`, 'g');
+        const rows = r.items.map(i => ({ k: i.name, v: U.won(i.v), c: i.key === r.bind.key && r.ok ? C.c1 : null, sub: i.key === r.bind.key && r.ok ? '이 기준이 한도를 정합니다' : '' }));
+        rows.push({ k: '적용 금리', sub: `${r.years}년 ${r.base.toFixed(2)}%${r.pref ? ` − 우대 ${r.pref.toFixed(1)}` : ''} (전 기간 고정)`, v: r.rate.toFixed(2) + '%' });
+        rows.push({ k: '매달 갚는 돈', v: U.won(r.monthly), tot: true });
+        U.lines($('rl'), rows);
+        const whole = U.money('price');
+        U.stack($('rst'), [{ v: r.limit, c: C.c1 }, { v: Math.max(0, whole - r.limit), c: C.c3 }]);
+        if (r.ok && whole > r.limit) $('rs').innerHTML += `<br>나머지 <b>${U.short(whole - r.limit)}</b>은 내 돈으로 마련해야 합니다.`;
+        U.basis([
+          { t: `보금자리론 ${r.name}: 부부합산 소득 ${U.short(r.incCap)} 이하 · 주택 가격 6억 원 이하 · 한도 ${U.short(r.cap)} · 무주택(또는 1주택 처분 조건)` },
+          { t: '한도', f: `min(${U.short(r.cap)}, 집값 × ${r.ltv}%, DTI 60% → ${U.short(r.items[2].v)})` },
+          { t: '금리', f: `아낌e-보금자리론 ${r.years}년 ${r.base.toFixed(2)}% − 우대 ${r.pref.toFixed(1)}%p (최대 1.0%p · 저소득청년·신혼·사회적 배려층 등)` },
+          { t: '출처: 한국주택금융공사 보금자리론 (금리 2026년 12월 보도, 한도·소득 기준은 2차 자료) — 신청 전 주택금융공사에서 확인하세요' }
+        ]);
+      };
       U.run(() => {
-        const mode = U.seg('mode'), buy = mode === 'buy';
-        ['w-dtype', 'w-price', 'w-years', 'w-kids'].forEach(i => show(i, buy)); ['w-btype', 'w-deposit'].forEach(i => show(i, !buy));
-        const dtype = U.seg('dtype'), btype = U.seg('btype');
+        const mode = U.seg('mode'), buy = mode === 'buy', bg = mode === 'bogeum';
+        ['w-dtype', 'w-years'].forEach(i => show(i, buy)); ['w-gtype', 'w-gyears'].forEach(i => show(i, bg)); ['w-price', 'w-kids'].forEach(i => show(i, buy || bg)); ['w-btype', 'w-deposit'].forEach(i => show(i, mode === 'jeonse'));
+        const dtype = U.seg('dtype'), btype = U.seg('btype'), gtype = U.seg('gtype');
+        show('w-kids', buy || (bg && gtype === 'general'));
+        if (bg) return bogeumView(gtype);
         U.enable('dual', buy ? dtype === 'newborn' : btype === 'newborn'); U.enable('single', buy && !['newborn', 'newlywed'].includes(dtype));
         U.enable('under25', !buy && btype === 'youth'); U.enable('married', !buy && btype === 'youth');
         const key = [mode, dtype, btype].join('/'); if (key !== last) { if (last) touched = false; last = key; }

@@ -106,8 +106,15 @@
     return first && owner === 'none' ? 80 : 70;
   }
   // 스트레스 금리 적용 비율 (3단계 2025.7.1~, 지방 주담대는 2단계 비율): 혼합형·주기형은 고정 기간이 길수록 낮아짐 — 대표값(5년 고정)
+  /* 스트레스 금리 적용 비율 [수도권·규제지역(3단계), 지방(2단계)] — 혼합형은 고정 기간, 주기형은 금리 변동 주기 기준 (30년 만기 예시)
+     구간: p5 = 5~9년, p9 = 9~15년, p15 = 15~21년. 5년 미만은 변동형과 같음.
+     2023.12.27 금융위 보도자료(2단계 이전 설계: 혼합 60/40/20, 주기 30/20/10)와 3단계 상향 보도(혼합 80/60/40, 주기 40/30/20)를 바탕으로 한 값 — 2025.5.20 3단계 원문 표 확인 필요 */
   const STRESS_RATIO = { var: [100, 100], mixed: [80, 60], periodic: [40, 30], fixed: [0, 0] };
-  function stressFor(region, type) { const r = STRESS_RATIO[type] || STRESS_RATIO.var, reg = REGIONS[region] || REGIONS.reg; return round(reg.stress * r[region === 'local' ? 1 : 0]) / 100; }
+  const STRESS_TIER = { mixed: { p5: [80, 60], p9: [60, 40], p15: [40, 20] }, periodic: { p5: [40, 30], p9: [30, 20], p15: [20, 10] } };
+  function stressFor(region, type, tier) {
+    const r = (STRESS_TIER[type] && STRESS_TIER[type][tier]) || STRESS_RATIO[type] || STRESS_RATIO.var, reg = REGIONS[region] || REGIONS.reg;
+    return round(reg.stress * r[region === 'local' ? 1 : 0]) / 100;
+  }
   function loanCap(price) { return price <= 15 * EOK ? 6 * EOK : price <= 25 * EOK ? 4 * EOK : 2 * EOK; }
   function loanLimit(o) {
     const price = +o.price || 0, inc = +o.income || 0, ex = +o.existing || 0, r = +o.rate || 0, months = max(12, round((+o.years || 30) * 12));
@@ -179,6 +186,40 @@
     const limit = ok ? max(0, min(...items.map(i => i.v))) : 0;
     const bind = items.reduce((a, b) => (b.v < a.v ? b : a));
     return { type, name: d.name, ok, issues, incCap, priceCap, cap, ltv, years, months, rateInfo: r, rate, items, bind, limit, monthly: pmt(limit, rate, months) };
+  }
+  /* ---------- 보금자리론 (한국주택금융공사) ----------
+     기준(2차 자료 확인, HF 원문 확인 필요): 무주택 또는 1주택(처분 조건), 주택가격 6억 원 이하,
+     부부합산 연소득 7천만 원 이하 (신혼 8,500만 · 미성년 자녀 1명 8천만 · 2명 9천만 · 3명 이상 1억),
+     한도 3.6억 원 (생애최초 4.2억 · 3자녀 이상 4억), LTV 70% (생애최초 지방 80%), DTI 60%.
+     금리 2026년 12월 아낌e-보금자리론: 10년 5.00 · 15년 5.10 · 20년 5.15 · 30년 5.20 · 40년 5.25 · 50년 5.30%, 우대 최대 1.0%p */
+  const BOGEUM = {
+    general:  { name: '일반', cap: 3.6e8 },
+    first:    { name: '생애최초', cap: 4.2e8 },
+    newlywed: { name: '신혼가구', cap: 3.6e8, inc: 8.5e7 },
+    kids3:    { name: '다자녀 (3명 이상)', cap: 4e8 }
+  };
+  const BOGEUM_RATE = { 10: 5.00, 15: 5.10, 20: 5.15, 30: 5.20, 40: 5.25, 50: 5.30 };
+  function bogeumjari(o) {
+    const type = BOGEUM[o.type] ? o.type : 'general', d = BOGEUM[type];
+    const inc = +o.income || 0, price = +o.price || 0, local = o.region === 'local';
+    const years = BOGEUM_RATE[+o.years] ? +o.years : 30, months = years * 12;
+    const kids = type === 'kids3' ? 3 : max(0, floor(+o.kids || 0));
+    const incCap = max(d.inc || 7e7, [7e7, 8e7, 9e7, 1e8][min(3, kids)]);
+    const ltv = type === 'first' && local ? 80 : 70;
+    const base = BOGEUM_RATE[years], pref = min(1, max(0, +o.extra || 0));
+    const autoRate = round((base - pref) * 100) / 100;
+    const rate = +o.rate > 0 ? +o.rate : autoRate;
+    const items = [
+      { key: 'cap', name: `보금자리론 ${d.name} 한도`, v: d.cap },
+      { key: 'ltv', name: `집값 × LTV ${ltv}%`, v: floor(price * ltv / 100) },
+      { key: 'dti', name: '소득 기준 (DTI 60%)', v: inc > 0 ? floor(pv(inc * 0.6 / 12, rate, months)) : 0 }
+    ];
+    const issues = [];
+    if (inc > incCap) issues.push(`부부합산 연소득 ${(incCap / 1e4).toLocaleString('ko-KR')}만 원 이하만 받을 수 있습니다`);
+    if (price > 6e8) issues.push('주택 가격 6억 원 이하만 받을 수 있습니다');
+    const ok = !issues.length, limit = ok ? max(0, min(...items.map(i => i.v))) : 0;
+    const bind = items.reduce((a, b) => (b.v < a.v ? b : a));
+    return { type, name: d.name, ok, issues, incCap, priceCap: 6e8, cap: d.cap, ltv, years, months, base, pref, autoRate, rate, items, bind, limit, monthly: pmt(limit, rate, months) };
   }
   const BEOTIM = {
     general:  { name: '일반', inc: 5e7, dep: [3e8, 2e8], cap: [1.2e8, 0.8e8], ratio: 70 },
@@ -420,6 +461,6 @@
 
   const PY = 400 / 121;
 
-  const api = { EOK, MAN, acquisitionTax, brokerageFee, SALE, LEASE, stampDuty, BOND_HOUSE, housingBond, REG_FEE, pmt, pv, loanSchedule, prepaymentFee, REGIONS, defaultLtv, loanCap, loanLimit, BASIC, basicTax, HEAVY_ADD, heavyAddFor, capitalGainsTax, propertyTax, GIFT_RATE, GIFT_DEDUCT, giftTax, financialDeduct, inheritanceTax, SAVE_TAX, savingsInterest, STRESS_RATIO, stressFor, DIDIM, DIDIM_RATE, NEWBORN_RATE, didimRate, didimdol, BEOTIM, beotimmok, JB_GENERAL, JB_HEAVY, comprehensiveTax, SMALL_TENANT, smallTenant, leaseReport, scoreHome, scoreFamily, scoreAccount, jeonseToMonthly, monthlyToJeonse, PY };
+  const api = { EOK, MAN, acquisitionTax, brokerageFee, SALE, LEASE, stampDuty, BOND_HOUSE, housingBond, REG_FEE, pmt, pv, loanSchedule, prepaymentFee, REGIONS, defaultLtv, loanCap, loanLimit, BASIC, basicTax, HEAVY_ADD, heavyAddFor, capitalGainsTax, propertyTax, GIFT_RATE, GIFT_DEDUCT, giftTax, financialDeduct, inheritanceTax, SAVE_TAX, savingsInterest, STRESS_RATIO, STRESS_TIER, stressFor, DIDIM, DIDIM_RATE, NEWBORN_RATE, didimRate, didimdol, BOGEUM, BOGEUM_RATE, bogeumjari, BEOTIM, beotimmok, JB_GENERAL, JB_HEAVY, comprehensiveTax, SMALL_TENANT, smallTenant, leaseReport, scoreHome, scoreFamily, scoreAccount, jeonseToMonthly, monthlyToJeonse, PY };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.JL = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

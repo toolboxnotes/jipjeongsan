@@ -98,6 +98,7 @@ t('버팀목 일반 수도권 한도 1.2억, 청년 25세 미만 1.2억', () => 
 });
 t('스트레스 금리 비율: 수도권 혼합형 3.0×80%=2.4, 주기형 1.2, 지방 혼합형 0.75×60%=0.45, 고정 0', () => {
   assert.equal(J.stressFor('reg', 'mixed'), 2.4); assert.equal(J.stressFor('metro', 'periodic'), 1.2); assert.equal(J.stressFor('local', 'mixed'), 0.45); assert.equal(J.stressFor('reg', 'fixed'), 0); assert.equal(J.stressFor('reg', 'var'), 3);
+  assert.equal(J.stressFor('reg', 'mixed', 'p9'), 1.8); assert.equal(J.stressFor('reg', 'periodic', 'p15'), 0.6); assert.equal(J.stressFor('local', 'mixed', 'p15'), 0.15); assert.equal(J.stressFor('reg', 'mixed', 'p5'), 2.4);
 });
 t('방공제: LTV 한도에서 최우선변제금 차감', () => {
   const a = J.loanLimit({ price: 5e8, income: 2e8, ltv: 70, stress: 0, rate: 4, years: 30 }), b = J.loanLimit({ price: 5e8, income: 2e8, ltv: 70, stress: 0, rate: 4, years: 30, roomDeduct: 5.5e7 });
@@ -111,4 +112,15 @@ t('종부세 세부담 상한 150%', () => {
   const b = J.comprehensiveTax({ official: 30e8, type: 'two', lastTotal: 1e7 });
   assert.ok(b.capped); assert.equal(b.tax, Math.max(0, Math.floor(1e7 * 1.5 - (p.tax + p.urban)))); assert.ok(b.tax < a.tax);
   assert.equal(J.comprehensiveTax({ official: 30e8, type: 'two', lastTotal: 1e9 }).capped, false);
+});
+
+t('보금자리론: 한도·LTV·소득 기준', () => {
+  const a = J.bogeumjari({ type: 'general', income: 6e7, price: 5e8, years: 30 });
+  assert.equal(a.ok, true); assert.equal(a.rate, 5.2); assert.equal(a.limit, 3.5e8);
+  const f = J.bogeumjari({ type: 'first', income: 6e7, price: 6e8, years: 30, region: 'local' });
+  assert.equal(f.ltv, 80); assert.equal(f.limit, Math.min(4.2e8, f.items[2].v));
+  assert.equal(J.bogeumjari({ type: 'general', income: 7.5e7, price: 5e8 }).ok, false);
+  assert.equal(J.bogeumjari({ type: 'general', income: 7.5e7, price: 5e8, kids: 1 }).ok, true);
+  assert.equal(J.bogeumjari({ type: 'newlywed', income: 8e7, price: 7e8 }).issues.length, 1);
+  assert.equal(J.bogeumjari({ type: 'general', income: 5e7, price: 4e8, years: 50, extra: 1.5 }).rate, 4.3);
 });
