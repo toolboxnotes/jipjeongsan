@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { SITE, CALCS, GROUPS, GUIDES, FIGS, CHANGES } from './src/site.mjs';
 import { ico } from './src/icons.mjs';
 import { page, below, faqHtml } from './src/layout.mjs';
-import { HOWTO, MORE_FAQ } from './src/pages/extras.mjs';
+import { HOWTO, MORE_FAQ, POSTS } from './src/pages/extras.mjs';
 import { result, sources } from './src/fields.mjs';
 import { CALC_PAGES } from './src/pages/calcs.mjs';
 import { GUIDE_PAGES } from './src/pages/guides.mjs';
@@ -42,7 +42,7 @@ for (const c0 of CALC_PAGES) {
   const howto = HOWTO[c0.slug], faq = [...(c0.faq || []), ...(MORE_FAQ[c0.slug] || [])];
   const c = { ...c0, faq: faq.length ? faq : null, prose: (howto ? `<h2>${c0.title.split(/ \(| · | 20\d\d/)[0]} 사용법</h2><ol class="howto">${howto.map(h => `<li>${h}</li>`).join('')}</ol>` : '') + c0.prose };
   const body = `<div class="calc"><div class="card inputs">${c.inputs}</div>${result(c.res)}</div>${c.after || ''}
-${below(c.prose + (c.faq ? faqHtml(c.faq) : ''), c.related, c.guide)}`;
+${below(c.prose + (POSTS[c.slug] ? `<h2>함께 읽으면 좋은 글</h2><ul class="posts">${POSTS[c.slug].map(([t, u, d]) => `<li><a href="${u}">${t}</a> — ${d}</li>`).join('')}</ul>` : '') + (c.faq ? faqHtml(c.faq) : ''), c.related, c.guide)}`;
   const ld = [{ '@context': 'https://schema.org', '@type': 'WebApplication', name: c.title, url: `${SITE.url}/${c.slug}/`, description: c.desc, applicationCategory: 'FinanceApplication', operatingSystem: 'All', browserRequirements: 'JavaScript', inLanguage: 'ko', isAccessibleForFree: true, dateModified: SITE.modified, publisher: PUB, offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' } }];
   // FAQPage 구조화 데이터는 넣지 않음 (Google FAQ 리치 결과 2026-05-07 종료, 블로그 SEO 방침과 동일). FAQ 본문은 그대로 출력
   add(`/${c.slug}/`, page({ path: `/${c.slug}/`, title: c.title, desc: c.desc, h1: c.h1, lead: c.lead, crumbs: [[CALCS[c.slug].title]], body, pageId: c.slug, jsonld: ld }));
