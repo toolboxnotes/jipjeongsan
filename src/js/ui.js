@@ -148,7 +148,14 @@
     setSeg(id, v) { const box = document.getElementById(id); if (!box) return; $$('button', box).forEach(b => b.classList.toggle('on', b.dataset.v === String(v))); box.dataset.value = String(v); },
     chk: id => !!(document.getElementById(id) || {}).checked,
     setMoney,
-    enable(id, on) { const w = document.getElementById('w-' + id) || document.getElementById(id); if (w) w.classList.toggle('disabled', !on); if (!on) { const c = document.getElementById(id); if (c && c.type === 'checkbox') c.checked = false; } },
+    // 비활성 토글에는 이유(why)를 설명 자리에 보여 줌, 다시 켜지면 원래 설명으로
+    enable(id, on, why) {
+      const w = document.getElementById('w-' + id) || document.getElementById(id); if (!w) return;
+      w.classList.toggle('disabled', !on);
+      const sm = $('small', w);
+      if (sm) { if (sm.dataset.orig == null) sm.dataset.orig = sm.textContent; sm.textContent = !on && why ? why : sm.dataset.orig; sm.classList.toggle('why', !on && !!why); }
+      if (!on) { const c = document.getElementById(id); if (c && c.type === 'checkbox') c.checked = false; }
+    },
     lines(el, rows) {
       el.innerHTML = rows.filter(Boolean).map(r => `<div class="ln${r.tot ? ' tot' : ''}"><span class="k">${r.c ? `<i style="background:${r.c}"></i>` : ''}<span>${r.k}${r.sub ? `<span class="sub">${r.sub}</span>` : ''}</span></span><span class="v">${r.v}</span></div>`).join('');
     },
@@ -164,10 +171,24 @@
     mini(text) { const m = $('.mini b'); if (m) m.textContent = text; },
     run(fn) {
       const box = $('.calc') || document.body;
-      const go = () => { try { fn(); } catch (e) { console.error(e); } };
+      const go = () => { try { fn(); } catch (e) { console.error(e); } empty(); };
       box.addEventListener('input', go); box.addEventListener('change', go); go();
     }
   };
+  // 빈 상태: 보이는 첫 금액 칸이 비었거나 0이면 결과 대신 안내
+  function empty() {
+    const res = $('.result'); if (!res) return;
+    const inp = $$('.calc .money input').find(el => el.offsetParent !== null);
+    const isEmpty = !!inp && U.money(inp.id) === 0;
+    res.classList.toggle('is-empty', isEmpty);
+    if (!isEmpty) return;
+    const lab = $('label[for="' + inp.id + '"]');
+    const name = lab ? [...lab.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').replace(/\s*\(.*\)\s*$/, '').trim() : '금액';
+    const c = name.charCodeAt(name.length - 1), batchim = c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 !== 0;
+    $('#rb').textContent = '—'; $('#rk').textContent = '';
+    U.say($('#rs'), `<b>${name}</b>${batchim ? '을' : '를'} 넣으면 바로 계산됩니다.`);
+    U.mini('—');
+  }
   window.U = U;
   // 연도 선택: 오늘 날짜의 연도를 기본으로 (선택지 중 오늘 이전 가장 늦은 해). 공유 링크 값이 있으면 restore()가 덮어씀
   function autoYear() {

@@ -13,7 +13,7 @@
   function acqInput() {
     const houses = +U.seg('houses');
     const adjusted = $('adj') ? U.seg('adj') === '1' : ['seoul', 'gg'].includes(U.seg('loc'));
-    U.enable('first', houses === 1); U.enable('temp2', houses === 2 && adjusted); U.enable('pop', houses === 1 && U.chk('first'));
+    U.enable('first', houses === 1, '취득 후 1주택일 때 선택할 수 있습니다'); U.enable('temp2', houses === 2 && adjusted, '조정대상지역 2주택일 때 선택할 수 있습니다'); U.enable('pop', houses === 1 && U.chk('first'), '생애최초 주택 구입을 선택하면 고를 수 있습니다');
     return { price: U.money('price'), houses, adjusted, over85: U.chk('over85'), temp2: U.chk('temp2'), cheap: U.chk('cheap'), firstHome: U.chk('first'), popDecline: U.chk('pop') };
   }
   function acqBasis(o, a) {
@@ -112,7 +112,7 @@
     'loan-limit'() {
       const sync = () => {
         const region = U.seg('region'), owner = U.seg('owner');
-        U.enable('first', owner === 'none');
+        U.enable('first', owner === 'none', '무주택일 때 선택할 수 있습니다');
         $('ltv').value = JL.defaultLtv(region, owner, U.chk('first'));
         const rt = U.seg('ratetype'); show('w-fixper', rt === 'mixed' || rt === 'periodic');
         $('stress').value = JL.stressFor(region, rt, U.seg('fixper'));
@@ -120,7 +120,7 @@
       };
       ['region', 'owner', 'ratetype', 'fixper'].forEach(id => $(id).addEventListener('change', sync));
       $('first').addEventListener('change', sync); $('room').addEventListener('change', sync);
-      if (!U.restored) sync(); else { U.enable('first', U.seg('owner') === 'none'); const rt = U.seg('ratetype'); show('w-fixper', rt === 'mixed' || rt === 'periodic'); }
+      if (!U.restored) sync(); else { U.enable('first', U.seg('owner') === 'none', '무주택일 때 선택할 수 있습니다'); const rt = U.seg('ratetype'); show('w-fixper', rt === 'mixed' || rt === 'periodic'); }
       U.run(() => {
         const region = U.seg('region'), price = U.money('price'), inc = U.money('income'), ex = U.money('existing');
         const rate = U.num('rate'), st = U.num('stress'), ltv = U.num('ltv'), dsr = +U.seg('dsr'), months = Math.max(12, Math.round(U.num('months'))), years = months / 12;
@@ -245,7 +245,7 @@
       const REL = { adult: '성인 자녀', minor: '미성년 자녀', spouse: '배우자', parent: '부모', relative: '기타 친족', other: '남' };
       U.run(() => {
         const rel = U.seg('relation');
-        U.enable('marriage', rel === 'adult' || rel === 'minor'); U.enable('skip', rel === 'adult' || rel === 'minor');
+        U.enable('marriage', rel === 'adult' || rel === 'minor', '자녀·손주에게 줄 때 선택할 수 있습니다'); U.enable('skip', rel === 'adult' || rel === 'minor', '자녀·손주에게 줄 때 선택할 수 있습니다');
         const amt = U.money('amount'), prior = U.money('prior');
         const r = JL.giftTax({ amount: amt, prior, relation: rel, marriage: U.chk('marriage'), skip: U.chk('skip'), report: U.chk('report') });
         big(r.tax);
@@ -279,7 +279,7 @@
       let last = '';
       // 보금자리론: 유형·기간·우대 → 금리 자동, 한도 = min(유형 한도, LTV, DTI 60%)
       const bogeumView = gtype => {
-        ['dual', 'single', 'under25', 'married'].forEach(id => U.enable(id, false));
+        ['dual', 'single', 'under25', 'married'].forEach(id => U.enable(id, false, '보금자리론에는 해당하지 않습니다'));
         const key = ['bogeum', gtype, U.seg('gyears')].join('/'); if (key !== last) { if (last) touched = false; last = key; }
         const o = { type: gtype, income: U.money('income'), price: U.money('price'), region: U.seg('region'), years: +U.seg('gyears'), kids: +U.seg('kids'), extra: U.num('extra') };
         if (!touched) $('rate').value = JL.bogeumjari(o).autoRate.toFixed(2);
@@ -307,8 +307,8 @@
         const dtype = U.seg('dtype'), btype = U.seg('btype'), gtype = U.seg('gtype');
         show('w-kids', buy || (bg && gtype === 'general'));
         if (bg) return bogeumView(gtype);
-        U.enable('dual', buy ? dtype === 'newborn' : btype === 'newborn'); U.enable('single', buy && !['newborn', 'newlywed'].includes(dtype));
-        U.enable('under25', !buy && btype === 'youth'); U.enable('married', !buy && btype === 'youth');
+        U.enable('dual', buy ? dtype === 'newborn' : btype === 'newborn', '신생아 특례일 때 선택할 수 있습니다'); U.enable('single', buy && !['newborn', 'newlywed'].includes(dtype), '디딤돌 일반·생애최초·2자녀 이상일 때 선택할 수 있습니다');
+        U.enable('under25', !buy && btype === 'youth', '버팀목 청년일 때 선택할 수 있습니다'); U.enable('married', !buy && btype === 'youth', '버팀목 청년일 때 선택할 수 있습니다');
         const key = [mode, dtype, btype].join('/'); if (key !== last) { if (last) touched = false; last = key; }
         const base = { income: U.money('income'), region: U.seg('region'), dual: U.chk('dual') };
         let r;
@@ -377,7 +377,7 @@
         const spouse = U.seg('spouse') === '1', children = +U.seg('children'), estate = U.money('estate');
         show('w-parents', children === 0); show('w-spouseget', spouse); show('w-house', U.chk('cohabit'));
         const r = JL.inheritanceTax({ estate, spouse, children, parents: children ? 0 : +U.seg('parents'), debt: U.money('debt'), funeral: U.money('funeral'), financial: U.money('financial'), spouseGet: U.money('spouseGet'), cohabit: U.chk('cohabit'), house: U.money('house'), prior: U.money('prior'), paidGift: U.money('paidGift'), report: U.chk('report'), minorYears: U.num('minorYears'), elders: U.num('elders'), disabledYears: U.num('disabledYears'), skipShare: U.num('skipShare'), skipMinor40: U.chk('skipMinor40') });
-        U.enable('skipMinor40', U.num('skipShare') > 0);
+        U.enable('skipMinor40', U.num('skipShare') > 0, '손주 등이 받는 금액을 넣으면 선택할 수 있습니다');
         big(r.tax);
         const free = r.personal + r.spouseDed + r.finDed + r.houseDed;
         if (!r.tax) U.say($('rs'), `공제가 <b>${U.short(r.sum)}</b>이라 <b>상속세가 없습니다</b>.` + (r.base > 0 ? '<br>과세표준이 아주 적어 내지 않아도 됩니다(과세최저한 50만 원).' : ''), 'g');
@@ -472,7 +472,7 @@
     'capital-gains-tax'() {
       U.run(() => {
         const mode = U.seg('mode'), sell = U.money('sell'), hold = U.num('hold');
-        U.enable('adjBuy', mode === 'one');
+        U.enable('adjBuy', mode === 'one', '1세대 1주택일 때만 해당합니다');
         const year = +U.seg('year'); show('w-year', mode.startsWith('heavy'));
         const r = JL.capitalGainsTax({ sell, buy: U.money('buy'), cost: U.money('cost'), hold, live: U.num('live'), mode, boughtInAdjusted: U.chk('adjBuy'), year });
         big(r.total);
