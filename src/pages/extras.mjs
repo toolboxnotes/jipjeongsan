@@ -41,8 +41,13 @@ export const MORE_FAQ = {
 
 // 블로그(toolboxnotes.com) 관련 글 — 게시된 글만 넣기. 계산기 본문 아래 "함께 읽으면 좋은 글"로 표시
 const P_BUY = ['아파트 매매 비용 정리: 취득세·복비·법무사 비용 계산', 'https://toolboxnotes.com/ko/posts/apartment-buying-costs/', '집값별 계산 예시 4가지와 잔금일 준비 순서'];
+const P_2027 = ['2027 부동산 정책 정리: 종부세 14억·양도세 중과 완화', 'https://toolboxnotes.com/ko/posts/real-estate-policy-2027/', '2026년과 2027년 세금 비교 예시와 주요 일정'];
 export const POSTS = {
   'buy-cost': [P_BUY],
   'acquisition-tax': [P_BUY],
-  'brokerage-fee': [P_BUY]
+  'brokerage-fee': [P_BUY],
+  'comprehensive-tax': [P_2027],
+  'capital-gains-tax': [P_2027],
+  'property-tax': [P_2027],
+  'loan-limit': [P_2027]
 };
