@@ -248,7 +248,7 @@ npm run serve     # http://localhost:8080
 2. Cloudflare Pages: 새 프로젝트 → 이 저장소(`toolboxnotes/jipsem`) 연결, 프로덕션 브랜치 `main`, 빌드 명령 `npm run build`, 출력 폴더 `dist`, Node 18 이상 (환경 변수 `NODE_VERSION=20`)
 3. 사용자 지정 도메인 `jipsem.toolboxnotes.com` 추가 → Cloudflare DNS에서 생긴 CNAME(`jipsem` → `<프로젝트>.pages.dev`)을 **DNS 전용**. 확인(2026-12-15): HTTPS·HTTP/3, `colo=ICN`, 첫 바이트 약 0.1초, sitemap 31개 페이지 모두 200(회색 구름)으로 변경 (§9.1)
 4. `https://jipsem.toolboxnotes.com/cdn-cgi/trace`에서 `colo=ICN` 확인, HTTPS 인증서 발급 확인
-5. Google Search Console / 네이버 서치어드바이저에 `https://jipsem.toolboxnotes.com/sitemap.xml` 제출 (하위 도메인은 속성을 따로 추가)
+5. Google Search Console / 네이버 서치어드바이저에 `https://jipsem.toolboxnotes.com/sitemap.xml` 제출 (하위 도메인은 속성을 따로 추가). 네이버: HTML 태그 방식 소유확인 완료(2026-12-22, 값은 `src/site.mjs` `naverVerify`)
 6. 통계: Cloudflare 대시보드 → Web Analytics → 사이트 추가(`jipsem.toolboxnotes.com`, 수동 설치 방식) → 토큰을 복사해 Pages 프로젝트 환경 변수 `CF_BEACON_TOKEN`에 넣고 다시 배포. 빌드 시 모든 페이지 끝에 비콘 스크립트가 들어감 (`src/layout.mjs`, 토큰이 없으면 넣지 않음)
 7. 애드센스: toolboxnotes.com 계정의 사이트 목록에 하위 도메인 추가. 광고 자리는 결과 카드 아래, 설명 영역 사이 (현재 광고 코드 없음)
 
