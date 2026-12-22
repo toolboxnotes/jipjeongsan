@@ -1,6 +1,6 @@
 {
   "name": "jipsem",
-  "version": "0.11.1",
+  "version": "0.11.2",
   "private": true,
   "type": "module",
   "description": "집셈 — 5초 안에 쓰는 한국 부동산 금융 계산기 (정적 사이트)",

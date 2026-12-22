@@ -6,7 +6,7 @@ export const SITE = {
   url: 'https://jipsem.toolboxnotes.com', // canonical·sitemap에 사용 (2026-12-12 하위 도메인으로 결정)
   updated: '2026-12-15',
   updatedKo: '2026년 12월 15일',
-  modified: '2026-12-16', // 페이지 내용을 마지막으로 고친 날 (sitemap lastmod·구조화 데이터 dateModified). 법령 기준일(updated)과 별개
+  modified: '2026-12-22', // 페이지 내용을 마지막으로 고친 날 (sitemap lastmod·구조화 데이터 dateModified). 법령 기준일(updated)과 별개
   // Cloudflare Web Analytics 토큰. DNS 전용(회색 구름)이라 자동 삽입이 안 되므로 직접 넣는다.
   // Cloudflare Pages 환경 변수 CF_BEACON_TOKEN 으로 넣거나 여기에 적는다. 비어 있으면 스크립트를 넣지 않는다.
   cfBeacon: (typeof process !== 'undefined' && process.env.CF_BEACON_TOKEN) || '',

@@ -63,7 +63,7 @@ for (const k of order) {
   const calc = meta.calc ? `<a class="rel" href="/${meta.calc}/">${CALCS[meta.calc].title} 계산하기</a>` : '';
   const others = order.filter(x => x !== k).slice(0, 6).map(x => `<a class="rel" href="/law/${x}/">${GUIDES[x].title}</a>`).join('');
   const body = `<div class="guide"><article><div class="tldr"><b>3줄 요약</b><ol>${g.tldr.map(t => `<li>${t}</li>`).join('')}</ol></div>
-<div class="card prose"><div class="updated">법령 기준일 ${SITE.updatedKo} · 법령 원문은 국가법령정보센터 링크로 확인할 수 있습니다.</div>${g.body}${sources(g.src)}</div></article>
+<div class="card prose"><div class="updated">법령 기준일 ${SITE.updatedKo} · 법령 원문은 국가법령정보센터 링크로 확인할 수 있습니다.</div>${g.body}${g.faq ? faqHtml(g.faq) : ''}${sources(g.src)}</div></article>
 <aside class="card side">${calc ? `<h3>바로 계산</h3>${calc}<h3 style="margin-top:18px">다른 제도</h3>` : '<h3>다른 제도</h3>'}${others}</aside></div>`;
   add(`/law/${k}/`, page({ path: `/law/${k}/`, title: g.seoTitle || g.h1, nav: 'law', h1: g.h1, desc: g.desc, crumbs: [['법률·제도', '/law/'], [meta.title]], body,
     jsonld: { '@context': 'https://schema.org', '@type': 'Article', headline: g.h1, description: g.desc, mainEntityOfPage: `${SITE.url}/law/${k}/`, image: SITE.url + SITE.ogImage, dateModified: SITE.modified, inLanguage: 'ko', author: PUB, publisher: PUB } }));
