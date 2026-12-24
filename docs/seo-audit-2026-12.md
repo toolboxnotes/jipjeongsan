@@ -142,7 +142,8 @@
 - Search Console 실적(28일, 집셈 페이지만): 노출 2 · 클릭 0 · 평균 게재순위 37 (검색어: 대출 한도 계산기, 주택 담보 대출 한도 계산기)
 - `site:jipsem.toolboxnotes.com` 결과 6개. 검사한 URL 다수가 "Google에 아직 알려지지 않은 URL" 또는 "발견됨 - 현재 색인이 생성되지 않음", 참조 페이지 없음 → 사이트맵 처리 대기 중
 - [x] Google 색인 요청 11개 (12/22): area, brokerage-fee, comprehensive-tax(이미 색인됨), gift-tax, inheritance-tax, property-tax, law/changes-2027, law/acquisition-tax, law/capital-gains-tax, law/holding-tax, law/ → 할당량 초과
-- [ ] 다음 할당량 때 (12/23~): law/loan-rules, law/changes-2026, law/gift-tax, law/brokerage-fee, law/lease-protection, law/lease-report, law/land-permit, law/cheongyak, policy-loan, rent-conversion, savings-interest, cheongyak-score, deposit-protection(확인), about
+- [x] 12/24 색인 요청 11개: law/loan-rules, law/changes-2026, law/gift-tax, law/brokerage-fee, law/lease-protection, law/lease-report, law/land-permit, policy-loan(크롤링됨 - 현재 색인 생성 안 됨), rent-conversion, savings-interest, cheongyak-score / 이미 색인됨: law/cheongyak, deposit-protection, about
+- [ ] buy-cost: 12/24 할당량 초과 → 다음 날 다시 요청 (12/16에도 요청했지만 아직 "발견됨 - 현재 색인이 생성되지 않음")
 - [x] v0.11.2: 법률·제도 안내 3개 보강 (공백 제외 본문 약 1,300~1,600자 → 2,700~3,300자). 롱테일 검색어(Google 자동완성 12/22 확인): 생애최초 취득세 감면 조건·신청 방법·추징, 일시적 2주택 취득세 중과배제·요건, 일시적 2주택 양도세 비과세 요건, 양도세 비과세 신고 의무, 장기보유특별공제 계산법, 재산세 납부기간 7월·9월, 재산세 계산, 종부세 납부 시기·유예, 종부세 1주택 특례·공동명의
-- [ ] 네이버 서치어드바이저: 사용자가 등록 진행 중 (12/22) → content 값 받으면 `naverVerify` 반영
+- [ ] 네이버 서치어드바이저: 사용자가 등록 진행 중 (12/22). https 주소로 등록할 것
 - 사이트 이름이 검색 결과에 "toolboxnotes.com"으로 표시됨. WebSite 구조화 데이터(name 집셈)는 이미 있음 → 시간이 지나 반영되는지 1월에 확인
