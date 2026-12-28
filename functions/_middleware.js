@@ -2,8 +2,8 @@
 // 경로와 쿼리는 그대로 유지한다. 그 밖의 호스트는 정적 파일을 그대로 보낸다.
 const OLD = 'jipsem.toolboxnotes.com';
 const NEW = 'jipjeongsan.toolboxnotes.com';
-// 새 도메인을 Cloudflare Pages에 연결하기 전에는 false (켜면 연결 안 된 주소로 보내게 됨)
-const ENABLED = false;
+// 새 도메인을 Cloudflare Pages에 연결한 뒤 켬 (2026-12-28). 새 도메인을 떼기 전에는 먼저 false로 바꿀 것
+const ENABLED = true;
 
 export async function onRequest({ request, next }) {
   const url = new URL(request.url);

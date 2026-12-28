@@ -245,7 +245,7 @@ npm run serve     # http://localhost:8080
 배포 순서:
 
 1. `src/site.mjs`의 `url` = `https://jipjeongsan.toolboxnotes.com` (완료, 2026-12-12)
-2. Cloudflare Pages: 새 프로젝트 → 이 저장소(`toolboxnotes/jipsem`) 연결, 프로덕션 브랜치 `main`, 빌드 명령 `npm run build`, 출력 폴더 `dist`, Node 18 이상 (환경 변수 `NODE_VERSION=20`)
+2. Cloudflare Pages: 새 프로젝트 → 이 저장소(`toolboxnotes/jipjeongsan`, 2026-12-28 이전 이름 `jipsem`) 연결, 프로덕션 브랜치 `main`, 빌드 명령 `npm run build`, 출력 폴더 `dist`, Node 18 이상 (환경 변수 `NODE_VERSION=20`)
 3. 사용자 지정 도메인 `jipjeongsan.toolboxnotes.com` 추가 → Cloudflare DNS에서 생긴 CNAME(`jipsem` → `<프로젝트>.pages.dev`)을 **DNS 전용**. 확인(2026-12-15): HTTPS·HTTP/3, `colo=ICN`, 첫 바이트 약 0.1초, sitemap 31개 페이지 모두 200(회색 구름)으로 변경 (§9.1)
 4. `https://jipjeongsan.toolboxnotes.com/cdn-cgi/trace`에서 `colo=ICN` 확인, HTTPS 인증서 발급 확인
 5. Google Search Console / 네이버 서치어드바이저에 `https://jipjeongsan.toolboxnotes.com/sitemap.xml` 제출 (하위 도메인은 속성을 따로 추가). 네이버: HTML 태그 방식 소유확인 완료(2026-12-22, 값은 `src/site.mjs` `naverVerify`)
@@ -319,14 +319,14 @@ DNS 전용의 단점: 영역(zone) 단위 기능(페이지 규칙, 리디렉션 
 | — | 2026-11-23 | GitHub 비공개 저장소에 업로드, 개발 문서 작성; 모든 문서를 한국어로 통일 |
 | — | 2026-12-12 | 배포 방식을 하위 도메인 `jipjeongsan.toolboxnotes.com`으로 결정, `site.mjs` url 변경; 남은 작업을 §12에 정리 |
 | — | 2026-12-12 | 최신 제도 조사(`reports/`), 결과로 §12 재정리 (1차 즉시 수정 / 2027 전 로직 변경 / 확인 후) |
-| — | 2026-12-15 | Cloudflare Pages 배포: 프로젝트 `jipsem`(`jipsem-9b8.pages.dev`), `jipjeongsan.toolboxnotes.com` DNS 전용 연결 |
+| — | 2026-12-15 | Cloudflare Pages 배포: 프로젝트 `jipsem`(`jipsem-9b8.pages.dev`), `jipsem.toolboxnotes.com` DNS 전용 연결 |
 | v0.10.2 | 2026-12-16 | SEO·용어 재점검(`docs/seo-audit-2026-12.md`): "부동산 ○○ 계산기" 자동완성 1순위인 페이지 제목에 "부동산"(취득세·양도세·증여세·상속세·재산세·대출이자·평수 등), H1을 검색어형으로 바꾸고 질문형 문장은 리드로 이동, 제도 안내 H1을 제목과 맞춤; FAQ를 H2+질문별 H3로; BreadcrumbList·WebApplication(url·description·dateModified·publisher)·Article(publisher) 구조화 데이터; og:image(1200×630)·og:locale·twitter:card; 네이버·Bing 소유 확인 태그 자리(환경 변수 `NAVER_SITE_VERIFICATION`·`BING_SITE_VERIFICATION`); IndexNow 키 파일; 푸터 전체 계산기 링크·운영자 링크; 소개 페이지 보강(운영자·계산 기준·업데이트·오류 제보); 사용법 문구를 실제 입력 항목에 맞춤, 용어 수정(1주택·타인·혼인·출산 공제·상속재산·채무·선순위 채권·부채비율 등) |
 | v0.9.2 | 2026-12-16 | 입력·결과 항목 이름을 부동산계산기.com 용어에 맞춤 (아래 「참고 사이트 용어 맞춤」), 양도세 라벨 중복 수정 |
 | v0.9.1 | 2026-12-16 | 화면 용어를 한국 사용자가 실제로 쓰는 말로 통일 (아래 「용어 기준」) |
 | v0.11.2 | 2026-12-22 | 법률·제도 안내 3개 보강(취득세·양도세·재산세/종부세): 계산 예시 표, 일시적 2주택 처분 기한(취득세 2026.8.26 / 양도세 2026.8.4 기준), 생애최초 감면 신청 방법, 재산세 납부기간, 종부세 분납·납부유예·공동명의 특례, FAQ 5개씩(`GUIDE_PAGES[k].faq` → `faqHtml`). **생애최초 취득세 추징 요건 정정**: 2026년 이후 취득분은 3개월 전입·상시거주 요건 삭제, 취득일부터 3년 이내 매각·증여·임대만 추징(취득세 계산기 본문도 수정) |
 | v0.11.1 | 2026-12-17 | UI 점검(UI Design Review) 반영: 보조 글자색 대비 4.5 이상(`--ink3` #646e7a, `--good` #0b7a4c), 휴대폰 하단 합계 바 아래 여백·포커스 여백, 금액 0일 때 결과 대신 입력 안내(`U.run` → empty), 휴대폰 홈 타일 2열, 금리 띠·푸터 링크 터치 영역 36~38px, 4개 이하 세그먼트 한 줄, 비활성 토글에 이유 표시(`U.enable(id, on, why)`) |
 | v0.11.0 | 2026-12-16 | 종부세·양도세 연도 자동 선택(오늘 날짜 기준, `seg(..., { autoYear })`); 대출 한도 기간 개월·연 이자율 표기; 정책대출에 보금자리론 추가(`bogeumjari`); 스트레스 금리 비율 고정 기간별(`STRESS_TIER`); 테스트 67개 |
-| v0.12.0 | 2026-12-28 | 이름 변경 **집셈 → 집정산**: 같은 이름의 같은 종류 사이트(jipsem.com, 2026-06부터)·다른 서비스(jipsem.kr, 부동산셈)와 겹쳐서 변경. 주소 `jipjeongsan.toolboxnotes.com`, 옛 주소 `jipsem.toolboxnotes.com`은 `functions/_middleware.js`가 경로·쿼리를 유지한 채 301 이동(두 도메인 모두 같은 Pages 프로젝트에 연결). 소개 페이지에 이전 이름 안내, og.png 새 이름으로 다시 만듦. GitHub 저장소·Pages 프로젝트 이름(`jipsem`)은 그대로. **단계 배포**: 새 도메인 연결 전까지 `SITE.url`은 옛 주소, 미들웨어 `ENABLED=false` (연결 후 둘 다 바꿈). 디자인 "고지서" 테마: 남색 `#16325c` + 노란 형광펜 합계(`--hl`), 흰 칸·선 위주, IBM Plex Sans KR, 본문 17px·입력 26px로 키움, 다크 모드 제거(어르신 가독성), 파비콘·og.png 새로 |
+| v0.12.0 | 2026-12-28 | 이름 변경 **집셈 → 집정산**: 같은 이름의 같은 종류 사이트(jipsem.com, 2026-06부터)·다른 서비스(jipsem.kr, 부동산셈)와 겹쳐서 변경. 주소 `jipjeongsan.toolboxnotes.com`, 옛 주소 `jipsem.toolboxnotes.com`은 `functions/_middleware.js`가 경로·쿼리를 유지한 채 301 이동(두 도메인 모두 같은 Pages 프로젝트에 연결). 소개 페이지에 이전 이름 안내, og.png 새 이름으로 다시 만듦. GitHub 저장소 이름도 `jipjeongsan`으로 변경(옛 주소는 GitHub가 자동 이동), Pages 프로젝트 이름(`jipsem`)은 바꿀 수 없어 그대로. **단계 배포**: 새 도메인 연결을 확인한 뒤 `SITE.url`을 새 주소로, 미들웨어 `ENABLED=true`로 전환(2026-12-28). 디자인 "고지서" 테마: 남색 `#16325c` + 노란 형광펜 합계(`--hl`), 흰 칸·선 위주, IBM Plex Sans KR, 본문 17px·입력 26px로 키움, 다크 모드 제거(어르신 가독성), 파비콘·og.png 새로 |
 | v0.10.1 | 2026-12-16 | 금액 입력을 만원 단위로, 대출이자 기간을 개월로, 상환 테이블·결과 용어를 참고 사이트에 맞춤(회차·상환원금·이자액·납부액·잔액); 금액 빠른 입력 버튼(+1억 등) 고장 수정 |
 | v0.10.0 | 2026-12-15 | UI 단순화 (A+C안): 왼쪽 메뉴·오른쪽 금리 패널 제거 → 금리는 헤더 아래 한 줄 띠, 메뉴는 가로 칩, 검색은 ⌘K/Ctrl K. 본문 1열(최대 1120px) |
 | v0.9.0 | 2026-12-15 | 앱 셸 UI: 헤더 맨 위 통합 검색(계산기+제도, 드롭다운), 모든 페이지에 왼쪽 계산기 메뉴(모바일 서랍), 오른쪽 금리·최근 제도 카드(중간 폭은 떠 있는 창, 모바일은 바텀 시트). `src/icons.mjs` 분리, FIGS/CHANGES를 `site.mjs`로 이동 |
