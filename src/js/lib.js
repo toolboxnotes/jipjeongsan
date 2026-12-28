@@ -1,4 +1,4 @@
-/* 집셈 계산 엔진 — DOM 없이 순수 함수만. 브라우저(window.JL)와 Node(module.exports) 모두에서 사용 */
+/* 집정산 계산 엔진 — DOM 없이 순수 함수만. 브라우저(window.JL)와 Node(module.exports) 모두에서 사용 */
 (function (root) {
   'use strict';
   const EOK = 1e8, MAN = 1e4;

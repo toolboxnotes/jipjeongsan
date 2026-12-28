@@ -1,4 +1,4 @@
-/* 집셈 화면 공통 기능 */
+/* 집정산 화면 공통 기능 */
 (function () {
   'use strict';
   const $ = (s, r) => (r || document).querySelector(s);

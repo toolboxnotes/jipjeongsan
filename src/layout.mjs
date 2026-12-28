@@ -57,7 +57,7 @@ export function page({ path, title, desc, h1, lead = '', crumbs = [], body, page
 <meta property="og:image" content="${og}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="집셈 부동산 계산기">
+<meta property="og:image:alt" content="집정산 부동산 계산기">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
 ${SITE.gaId ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${SITE.gaId.replace(/[^\w-]/g, '')}"></script>\n<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${SITE.gaId.replace(/[^\w-]/g, '')}');</script>\n` : ''}${SITE.naverVerify ? `<meta name="naver-site-verification" content="${SITE.naverVerify.replace(/[^\w-]/g, '')}">\n` : ''}${SITE.bingVerify ? `<meta name="msvalidate.01" content="${SITE.bingVerify.replace(/[^\w-]/g, '')}">\n` : ''}

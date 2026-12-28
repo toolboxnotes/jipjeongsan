@@ -46,7 +46,7 @@
 블로그(toolboxnotes.com) SEO 방침(`toolbox-notes` 저장소 `docs/notes/seo-policy.md`)과 같은 기준을 씁니다.
 
 - Google·Bing 우선. 네이버 전용 작업은 하지 않음
-- 제목(`<title>`, " | 집셈" 포함) **35자 이하**, description **80~110자**, 페이지마다 다르게
+- 제목(`<title>`, " | 집정산" 포함) **35자 이하**, description **80~110자**, 페이지마다 다르게
 - 핵심 검색어는 제목 맨 앞, H2, 링크 글자에
 - 검색어는 먼저 Google 자동완성(`https://suggestqueries.google.com/complete/search?client=firefox&hl=ko&gl=kr&q=검색어`)으로 실제 표현 확인
 - FAQPage 구조화 데이터는 넣지 않음 (Google FAQ 리치 결과 2026-05-07 종료). FAQ 본문은 그대로

@@ -1,4 +1,4 @@
-# 집셈 (Jipsem) — 한국 부동산 금융 계산기
+# 집정산 (Jipjeongsan) — 한국 부동산 금융 계산기
 
 누구나 5초 안에 이해하고 바로 쓸 수 있는 한국 부동산 계산기와, 근거 법령을 단 제도 안내 페이지입니다. 순수 정적 사이트로, 모든 계산은 브라우저 안에서 이루어지며 서버가 필요 없습니다.
 
@@ -61,7 +61,7 @@ build.mjs            dist/ 생성
 
 ## 배포
 
-하위 도메인 **`jipsem.toolboxnotes.com`** (Cloudflare Pages 별도 프로젝트, 빌드 명령 `npm run build`, 출력 폴더 `dist`, CNAME은 DNS 전용, 통계는 환경 변수 `CF_BEACON_TOKEN`). 자세한 순서는 `docs/DEVELOPMENT.md` §9, 남은 작업 전체는 §12.
+하위 도메인 **`jipjeongsan.toolboxnotes.com`** (Cloudflare Pages 별도 프로젝트, 빌드 명령 `npm run build`, 출력 폴더 `dist`, CNAME은 DNS 전용, 통계는 환경 변수 `CF_BEACON_TOKEN`). 자세한 순서는 `docs/DEVELOPMENT.md` §9, 남은 작업 전체는 §12.
 
 ## 정기적으로 확인할 규정 (기준일 2026-11-17)
 

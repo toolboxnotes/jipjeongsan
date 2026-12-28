@@ -1,7 +1,7 @@
-# 집셈 개발 문서
+# 집정산 개발 문서
 
 한국 부동산 금융 계산기 사이트입니다. 목표: **누구나 5초 안에 이해하고 바로 쓸 수 있을 것.**
-법령 기준일: 2026-12-15 · 문서 갱신: 2026-12-22 · 버전 v0.11.2
+법령 기준일: 2026-12-15 · 문서 갱신: 2026-12-28 · 버전 v0.12.0
 
 **남은 일은 모두 §12 "남은 개발 작업"에 모아 두었습니다.**
 
@@ -235,22 +235,24 @@ npm run serve     # http://localhost:8080
 
 ## 9. 배포 (2026-12-15 공개)
 
-**결정 (2026-12-12): 하위 도메인 `jipsem.toolboxnotes.com`으로 공개.** 블로그와 코드를 합치지 않고, Cloudflare Pages에 별도 프로젝트로 올립니다.
+**결정 (2026-12-12): 하위 도메인 `jipjeongsan.toolboxnotes.com`으로 공개.** 블로그와 코드를 합치지 않고, Cloudflare Pages에 별도 프로젝트로 올립니다.
 
 - 이유: 순수 정적 사이트라 블로그와 의존 관계가 없음. 도메인 구입·상표 확인 없이 바로 공개 가능. 애드센스는 승인된 루트 도메인(toolboxnotes.com)의 하위 도메인으로 추가할 수 있어 별도 심사 부담이 작음 (신청 시 정책 재확인)
 - 단점: 블로그 브랜드 아래에 있음 (부동산은 YMYL 분야). Google은 하위 도메인을 거의 별도 사이트로 보므로 블로그 신뢰도를 크게 물려받지는 않음
-- 나중에 독립 도메인(jipsem.kr 등)으로 옮길 때: `site.mjs`의 `url` 변경 + 옛 주소에서 301 리디렉션. 내용은 그대로
+- 나중에 독립 도메인(jipjeongsan.kr 등)으로 옮길 때: `site.mjs`의 `url` 변경 + 옛 주소에서 301 리디렉션. 내용은 그대로
 - 이전 결정 (2026-11-18, 독립 도메인)은 위 이유로 변경
 
 배포 순서:
 
-1. `src/site.mjs`의 `url` = `https://jipsem.toolboxnotes.com` (완료, 2026-12-12)
+1. `src/site.mjs`의 `url` = `https://jipjeongsan.toolboxnotes.com` (완료, 2026-12-12)
 2. Cloudflare Pages: 새 프로젝트 → 이 저장소(`toolboxnotes/jipsem`) 연결, 프로덕션 브랜치 `main`, 빌드 명령 `npm run build`, 출력 폴더 `dist`, Node 18 이상 (환경 변수 `NODE_VERSION=20`)
-3. 사용자 지정 도메인 `jipsem.toolboxnotes.com` 추가 → Cloudflare DNS에서 생긴 CNAME(`jipsem` → `<프로젝트>.pages.dev`)을 **DNS 전용**. 확인(2026-12-15): HTTPS·HTTP/3, `colo=ICN`, 첫 바이트 약 0.1초, sitemap 31개 페이지 모두 200(회색 구름)으로 변경 (§9.1)
-4. `https://jipsem.toolboxnotes.com/cdn-cgi/trace`에서 `colo=ICN` 확인, HTTPS 인증서 발급 확인
-5. Google Search Console / 네이버 서치어드바이저에 `https://jipsem.toolboxnotes.com/sitemap.xml` 제출 (하위 도메인은 속성을 따로 추가). 네이버: HTML 태그 방식 소유확인 완료(2026-12-22, 값은 `src/site.mjs` `naverVerify`)
-6. 통계: Google Analytics 4 — 블로그와 같은 측정 ID `G-SGKRRGT6TX`(`src/site.mjs` `gaId`, 환경 변수 `GA_MEASUREMENT_ID`로 바꿀 수 있음)를 모든 페이지 `<head>`에 넣음(2026-12-22). GA 보고서에서 "호스트 이름 = jipsem.toolboxnotes.com"으로 나눠 봄. Cloudflare Web Analytics(`CF_BEACON_TOKEN`) 자리는 남겨 두었지만 쓰지 않음
+3. 사용자 지정 도메인 `jipjeongsan.toolboxnotes.com` 추가 → Cloudflare DNS에서 생긴 CNAME(`jipsem` → `<프로젝트>.pages.dev`)을 **DNS 전용**. 확인(2026-12-15): HTTPS·HTTP/3, `colo=ICN`, 첫 바이트 약 0.1초, sitemap 31개 페이지 모두 200(회색 구름)으로 변경 (§9.1)
+4. `https://jipjeongsan.toolboxnotes.com/cdn-cgi/trace`에서 `colo=ICN` 확인, HTTPS 인증서 발급 확인
+5. Google Search Console / 네이버 서치어드바이저에 `https://jipjeongsan.toolboxnotes.com/sitemap.xml` 제출 (하위 도메인은 속성을 따로 추가). 네이버: HTML 태그 방식 소유확인 완료(2026-12-22, 값은 `src/site.mjs` `naverVerify`)
+6. 통계: Google Analytics 4 — 블로그와 같은 측정 ID `G-SGKRRGT6TX`(`src/site.mjs` `gaId`, 환경 변수 `GA_MEASUREMENT_ID`로 바꿀 수 있음)를 모든 페이지 `<head>`에 넣음(2026-12-22). GA 보고서에서 "호스트 이름 = jipjeongsan.toolboxnotes.com"으로 나눠 봄. Cloudflare Web Analytics(`CF_BEACON_TOKEN`) 자리는 남겨 두었지만 쓰지 않음
 7. 애드센스: toolboxnotes.com 계정의 사이트 목록에 하위 도메인 추가. 광고 자리는 결과 카드 아래, 설명 영역 사이 (현재 광고 코드 없음)
+
+**이름·주소 변경(2026-12-28)**: Pages 프로젝트에 사용자 지정 도메인 `jipjeongsan.toolboxnotes.com`을 추가하고, 옛 도메인 `jipsem.toolboxnotes.com`도 연결된 채로 둡니다. 옛 도메인 요청은 `functions/_middleware.js`가 301로 새 주소로 보냅니다(Pages Functions는 모든 요청에서 실행되며 무료 한도 하루 10만 건. 트래픽이 늘면 옛 도메인 DNS를 프록시(주황 구름)로 바꾸고 Cloudflare 리디렉션 규칙으로 옮긴 뒤 미들웨어를 지웁니다). Search Console은 새 속성 추가 후 "주소 변경" 도구, 네이버 서치어드바이저는 새 사이트 등록·소유확인(새 메타 값은 `naverVerify`)·사이트맵 제출.
 
 `dist/`는 저장소에 넣지 않고 (`.gitignore`), Cloudflare에서 빌드합니다. 블로그의 DNS(`toolboxnotes.com`, `www`, `mail`)는 건드리지 않습니다.
 
@@ -269,9 +271,9 @@ npm run serve     # http://localhost:8080
 
 원인: 무료 요금제 영역(zone)의 IP 대역(104.21.x / 172.67.x)과 Pages 전용 IP 대역(172.66.x)의 한국 라우팅이 다름. DNS 전용 CNAME은 Pages IP로 바로 연결되므로 서울에서 응답합니다. Pages가 SSL 인증서를 자동 발급하며, 테스트에서 HTTPS 정상 동작을 확인했습니다.
 
-**집셈 배포 시**: Pages 사용자 지정 도메인을 추가한 뒤, Cloudflare DNS에서 해당 CNAME 레코드의 프록시를 끄고 **DNS 전용**으로 바꿉니다. 연결 후 `https://도메인/cdn-cgi/trace`에서 `colo=ICN`인지 확인합니다.
+**집정산 배포 시**: Pages 사용자 지정 도메인을 추가한 뒤, Cloudflare DNS에서 해당 CNAME 레코드의 프록시를 끄고 **DNS 전용**으로 바꿉니다. 연결 후 `https://도메인/cdn-cgi/trace`에서 `colo=ICN`인지 확인합니다.
 
-DNS 전용의 단점: 영역(zone) 단위 기능(페이지 규칙, 리디렉션 규칙, WAF, 캐시 규칙, Web Analytics 자동 삽입 등)이 적용되지 않습니다. 순수 정적 사이트인 집셈에는 영향이 거의 없으며, 필요한 리디렉션은 Pages의 `_redirects` 파일로 처리합니다. 다른 통신사(SK, LG)에서도 확인하면 좋습니다.
+DNS 전용의 단점: 영역(zone) 단위 기능(페이지 규칙, 리디렉션 규칙, WAF, 캐시 규칙, Web Analytics 자동 삽입 등)이 적용되지 않습니다. 순수 정적 사이트인 집정산에는 영향이 거의 없으며, 필요한 리디렉션은 Pages의 `_redirects` 파일로 처리합니다. 다른 통신사(SK, LG)에서도 확인하면 좋습니다.
 
 ### 9.2 블로그 적용 결과와 해외 속도 (2026-11-23)
 
@@ -283,14 +285,14 @@ DNS 전용의 단점: 영역(zone) 단위 기능(페이지 규칙, 리디렉션 
 
 ### 9.3 Cloudflare 무료 요금제 용량 (2026-11-23 확인)
 
-| 항목 | 한도 | 현재 사용 | 집셈 추가 시 |
+| 항목 | 한도 | 현재 사용 | 집정산 추가 시 |
 |---|---|---|---|
 | Pages 정적 요청 | 무제한 | — | 영향 없음 |
 | Pages 빌드 | 계정 전체 월 500회 | 블로그 11/1~23 98회 (월 약 130회 예상) | 커밋 수만큼 추가, 여유 충분 |
-| Pages 파일 수 | 프로젝트당 20,000개 | — | 집셈 `dist/` 약 30개 |
-| Workers 요청 | 하루 100,000회 | 1,331회 (11/23) | 집셈은 Workers 사용 안 함 |
+| Pages 파일 수 | 프로젝트당 20,000개 | — | 집정산 `dist/` 약 30개 |
+| Workers 요청 | 하루 100,000회 | 1,331회 (11/23) | 집정산은 Workers 사용 안 함 |
 
-결론: 용량·속도 모두 집셈 공개에 문제 없음.
+결론: 용량·속도 모두 집정산 공개에 문제 없음.
 
 ### 9.4 공개 전 남은 일
 
@@ -315,15 +317,16 @@ DNS 전용의 단점: 영역(zone) 단위 기능(페이지 규칙, 리디렉션 
 | v0.2.0 | 2026-11-17 | 집 살 때 총비용에 등기비용 추가 (채권·법무사·인지세·수수료); 모든 계산기에 "계산 근거"; 공유 링크; 홈을 검색량 순으로 재배치, 제목에 검색어 사용; 테스트 24개 |
 | v0.3.0 | 2026-11-17 | 증여세·종부세 계산기와 "증여세 제도" 안내 페이지 추가; 테스트 34개 |
 | — | 2026-11-23 | GitHub 비공개 저장소에 업로드, 개발 문서 작성; 모든 문서를 한국어로 통일 |
-| — | 2026-12-12 | 배포 방식을 하위 도메인 `jipsem.toolboxnotes.com`으로 결정, `site.mjs` url 변경; 남은 작업을 §12에 정리 |
+| — | 2026-12-12 | 배포 방식을 하위 도메인 `jipjeongsan.toolboxnotes.com`으로 결정, `site.mjs` url 변경; 남은 작업을 §12에 정리 |
 | — | 2026-12-12 | 최신 제도 조사(`reports/`), 결과로 §12 재정리 (1차 즉시 수정 / 2027 전 로직 변경 / 확인 후) |
-| — | 2026-12-15 | Cloudflare Pages 배포: 프로젝트 `jipsem`(`jipsem-9b8.pages.dev`), `jipsem.toolboxnotes.com` DNS 전용 연결 |
+| — | 2026-12-15 | Cloudflare Pages 배포: 프로젝트 `jipsem`(`jipsem-9b8.pages.dev`), `jipjeongsan.toolboxnotes.com` DNS 전용 연결 |
 | v0.10.2 | 2026-12-16 | SEO·용어 재점검(`docs/seo-audit-2026-12.md`): "부동산 ○○ 계산기" 자동완성 1순위인 페이지 제목에 "부동산"(취득세·양도세·증여세·상속세·재산세·대출이자·평수 등), H1을 검색어형으로 바꾸고 질문형 문장은 리드로 이동, 제도 안내 H1을 제목과 맞춤; FAQ를 H2+질문별 H3로; BreadcrumbList·WebApplication(url·description·dateModified·publisher)·Article(publisher) 구조화 데이터; og:image(1200×630)·og:locale·twitter:card; 네이버·Bing 소유 확인 태그 자리(환경 변수 `NAVER_SITE_VERIFICATION`·`BING_SITE_VERIFICATION`); IndexNow 키 파일; 푸터 전체 계산기 링크·운영자 링크; 소개 페이지 보강(운영자·계산 기준·업데이트·오류 제보); 사용법 문구를 실제 입력 항목에 맞춤, 용어 수정(1주택·타인·혼인·출산 공제·상속재산·채무·선순위 채권·부채비율 등) |
 | v0.9.2 | 2026-12-16 | 입력·결과 항목 이름을 부동산계산기.com 용어에 맞춤 (아래 「참고 사이트 용어 맞춤」), 양도세 라벨 중복 수정 |
 | v0.9.1 | 2026-12-16 | 화면 용어를 한국 사용자가 실제로 쓰는 말로 통일 (아래 「용어 기준」) |
 | v0.11.2 | 2026-12-22 | 법률·제도 안내 3개 보강(취득세·양도세·재산세/종부세): 계산 예시 표, 일시적 2주택 처분 기한(취득세 2026.8.26 / 양도세 2026.8.4 기준), 생애최초 감면 신청 방법, 재산세 납부기간, 종부세 분납·납부유예·공동명의 특례, FAQ 5개씩(`GUIDE_PAGES[k].faq` → `faqHtml`). **생애최초 취득세 추징 요건 정정**: 2026년 이후 취득분은 3개월 전입·상시거주 요건 삭제, 취득일부터 3년 이내 매각·증여·임대만 추징(취득세 계산기 본문도 수정) |
 | v0.11.1 | 2026-12-17 | UI 점검(UI Design Review) 반영: 보조 글자색 대비 4.5 이상(`--ink3` #646e7a, `--good` #0b7a4c), 휴대폰 하단 합계 바 아래 여백·포커스 여백, 금액 0일 때 결과 대신 입력 안내(`U.run` → empty), 휴대폰 홈 타일 2열, 금리 띠·푸터 링크 터치 영역 36~38px, 4개 이하 세그먼트 한 줄, 비활성 토글에 이유 표시(`U.enable(id, on, why)`) |
 | v0.11.0 | 2026-12-16 | 종부세·양도세 연도 자동 선택(오늘 날짜 기준, `seg(..., { autoYear })`); 대출 한도 기간 개월·연 이자율 표기; 정책대출에 보금자리론 추가(`bogeumjari`); 스트레스 금리 비율 고정 기간별(`STRESS_TIER`); 테스트 67개 |
+| v0.12.0 | 2026-12-28 | 이름 변경 **집셈 → 집정산**: 같은 이름의 같은 종류 사이트(jipsem.com, 2026-06부터)·다른 서비스(jipsem.kr, 부동산셈)와 겹쳐서 변경. 주소 `jipjeongsan.toolboxnotes.com`, 옛 주소 `jipsem.toolboxnotes.com`은 `functions/_middleware.js`가 경로·쿼리를 유지한 채 301 이동(두 도메인 모두 같은 Pages 프로젝트에 연결). 소개 페이지에 이전 이름 안내, og.png 새 이름으로 다시 만듦. GitHub 저장소·Pages 프로젝트 이름(`jipsem`)은 그대로 |
 | v0.10.1 | 2026-12-16 | 금액 입력을 만원 단위로, 대출이자 기간을 개월로, 상환 테이블·결과 용어를 참고 사이트에 맞춤(회차·상환원금·이자액·납부액·잔액); 금액 빠른 입력 버튼(+1억 등) 고장 수정 |
 | v0.10.0 | 2026-12-15 | UI 단순화 (A+C안): 왼쪽 메뉴·오른쪽 금리 패널 제거 → 금리는 헤더 아래 한 줄 띠, 메뉴는 가로 칩, 검색은 ⌘K/Ctrl K. 본문 1열(최대 1120px) |
 | v0.9.0 | 2026-12-15 | 앱 셸 UI: 헤더 맨 위 통합 검색(계산기+제도, 드롭다운), 모든 페이지에 왼쪽 계산기 메뉴(모바일 서랍), 오른쪽 금리·최근 제도 카드(중간 폭은 떠 있는 창, 모바일은 바텀 시트). `src/icons.mjs` 분리, FIGS/CHANGES를 `site.mjs`로 이동 |
@@ -436,8 +439,8 @@ DNS 전용의 단점: 영역(zone) 단위 기능(페이지 규칙, 리디렉션 
 
 ### 12.4 공개 (§9)
 
-- [x] `site.mjs` url = `https://jipsem.toolboxnotes.com`
-- [x] Cloudflare Pages 프로젝트 `jipsem` 생성 (2026-12-15, `jipsem-9b8.pages.dev` — `jipsem.pages.dev`는 이미 사용 중이라 접미사 붙음), 빌드 `npm run build` / `dist` / `NODE_VERSION=20`, 사용자 지정 도메인 `jipsem.toolboxnotes.com`, CNAME `jipsem` → `jipsem-9b8.pages.dev` **DNS 전용**
+- [x] `site.mjs` url = `https://jipjeongsan.toolboxnotes.com`
+- [x] Cloudflare Pages 프로젝트 `jipsem` 생성 (2026-12-15, `jipsem-9b8.pages.dev` — `jipsem.pages.dev`는 이미 사용 중이라 접미사 붙음), 빌드 `npm run build` / `dist` / `NODE_VERSION=20`, 사용자 지정 도메인 `jipjeongsan.toolboxnotes.com`, CNAME `jipsem` → `jipsem-9b8.pages.dev` **DNS 전용**
 - [ ] Search Console / 서치어드바이저 sitemap 제출
 - [ ] 실제 기기 점검 (아이폰 Safari·안드로이드 Chrome, 카카오톡 공유 링크)
 - [ ] (선택) KIPRIS 상표 확인
