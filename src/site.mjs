@@ -3,7 +3,7 @@ export const SITE = {
   name: '집정산',
   tagline: '집 살 때·빌릴 때·팔 때, 얼마인지 바로 계산',
   homeTitle: '부동산 계산기 — 대출이자·DSR·양도세·취득세',
-  url: 'https://jipjeongsan.toolboxnotes.com', // canonical·sitemap에 사용 (2026-12-12 하위 도메인으로 결정)
+  url: 'https://jipsem.toolboxnotes.com', // TODO(이름 변경): Cloudflare에 jipjeongsan.toolboxnotes.com 연결 후 'https://jipjeongsan.toolboxnotes.com'으로 바꾸고 functions/_middleware.js의 ENABLED를 true로 // canonical·sitemap에 사용 (2026-12-12 하위 도메인으로 결정)
   updated: '2026-12-15',
   updatedKo: '2026년 12월 15일',
   modified: '2026-12-22', // 페이지 내용을 마지막으로 고친 날 (sitemap lastmod·구조화 데이터 dateModified). 법령 기준일(updated)과 별개

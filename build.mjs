@@ -22,7 +22,7 @@ fs.mkdirSync(path.join(OUT, 'assets'), { recursive: true });
 for (const f of ['css/app.css', 'js/lib.js', 'js/ui.js', 'js/pages.js']) fs.copyFileSync(path.join(ROOT, 'src', f), path.join(OUT, 'assets', path.basename(f)));
 if (fs.existsSync(path.join(ROOT, 'src/assets/og.png'))) fs.copyFileSync(path.join(ROOT, 'src/assets/og.png'), path.join(OUT, 'assets/og.png'));
 const PUB = { '@type': 'Organization', name: SITE.operator.name, url: SITE.operator.url, email: SITE.operator.email };
-write('assets/icon.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#2b6cf6"/><text x="32" y="44" font-size="34" font-weight="800" text-anchor="middle" fill="#fff" font-family="sans-serif">집</text></svg>`);
+write('assets/icon.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#16325c"/><circle cx="32" cy="32" r="22" fill="#ffe27a"/><text x="32" y="43" font-size="30" font-weight="800" text-anchor="middle" fill="#16325c" font-family="sans-serif">정</text></svg>`);
 
 /* home */
 const tile = s => { const c = CALCS[s]; return `<a class="tile" href="/${s}/" data-k="${c.title} ${c.k}">${ico(s)}<b>${c.title}</b><p>${c.short}</p><span class="ex">${c.ex}</span></a>`; };
@@ -73,7 +73,7 @@ for (const k of order) {
 add('/about/', page({ path: '/about/', title: '집정산 소개·계산 기준·면책', nav: '', h1: '집정산 소개', desc: '집정산은 취득세·양도세·대출이자·DSR·복비 등 부동산 계산기를 무료로 제공합니다. 운영자, 계산 기준 법령과 업데이트 방식, 오류 제보 방법, 결과 이용 시 유의할 점(면책)을 안내합니다.', crumbs: [['소개']],
   body: `<div class="card prose"><h2>누구나 5초 안에 쓰는 부동산 계산기</h2><p>집정산은 집을 사고, 빌리고, 파는 사람 누구나 어려운 용어 없이 필요한 금액을 바로 알 수 있도록 만든 무료 부동산 계산기입니다. 취득세·양도세·증여세·상속세·재산세·종부세 같은 세금, 중개보수(복비), 주택담보대출 한도(LTV·DSR)와 대출이자, 전월세 전환, 청약 가점, 평수까지 ${Object.keys(CALCS).length}개 계산기와 ${Object.keys(GUIDES).length}개 법률·제도 안내를 제공합니다.</p>
 <p>입력한 값은 내 브라우저 안에서만 계산되고 서버로 보내지 않습니다. 회원 가입이나 개인정보 입력도 필요 없습니다. 방문 통계를 위해 Google Analytics를 사용하며, 이 도구는 쿠키로 방문 페이지·기기 같은 익명 정보만 모으고 계산기에 넣은 값은 모으지 않습니다.</p>
-<p>집정산은 2026년 12월까지 "집셈"이라는 이름을 썼습니다. 같은 이름의 다른 서비스와 헷갈리지 않도록 이름과 주소(jipjeongsan.toolboxnotes.com)를 바꿨으며, 예전 주소로 들어와도 새 주소로 자동 연결됩니다.</p>
+${SITE.url.includes('jipjeongsan') ? '<p>집정산은 2026년 12월까지 "집셈"이라는 이름을 썼습니다. 같은 이름의 다른 서비스와 헷갈리지 않도록 이름과 주소(jipjeongsan.toolboxnotes.com)를 바꿨으며, 예전 주소로 들어와도 새 주소로 자동 연결됩니다.</p>' : '<p>집정산은 2026년 12월까지 "집셈"이라는 이름을 썼습니다. 같은 이름의 다른 서비스와 헷갈리지 않도록 이름을 바꿨습니다.</p>'}
 <h2>운영자</h2><p>집정산은 작은 웹 도구를 만들어 공개하는 <a href="${SITE.operator.url}">${SITE.operator.name}</a>(toolboxnotes.com)에서 운영합니다. 세무사·공인중개사가 운영하는 사이트가 아니므로, 계산 결과는 신고·계약 전에 참고하는 용도로 써 주세요.</p>
 <h2>계산 기준과 업데이트 방식</h2><ul><li><b>법령 원문 기준</b>: 세율·공제·요율은 국가법령정보센터(law.go.kr)의 법률·시행령·시행규칙 조문을 기준으로 하고, 각 계산기 아래 "근거"에 조문 링크를 달았습니다.</li>
 <li><b>제도 변경</b>: 국회 본회의 통과, 정부·금융위원회·한국은행 발표처럼 날짜가 확인되는 변경만 반영합니다. 국회 심의 중인 안은 "심의 중"으로 따로 표시합니다.</li>

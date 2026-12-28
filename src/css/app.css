@@ -1,5 +1,5 @@
 /* 집정산 — 5초 안에 이해되는 부동산 계산기
-   디자인: 한국 금융 앱 스타일 — 연회색 바탕 위 흰 카드, 큰 숫자, 큰 둥근 모서리, 파랑 하나, Pretendard */
+   디자인 v0.12 "고지서": 흰 바탕, 남색(#16325c) 선과 칸, 합계는 노란 형광펜, IBM Plex Sans KR, 큰 글씨(어르신도 읽기 쉽게) */
 :root{
   color-scheme:light;
   --bg:#f3f5f7; --card:#ffffff; --fill:#f3f5f7; --fill2:#e3e7ec;
@@ -9,24 +9,6 @@
   --c1:#2b6cf6; --c2:#ffb020; --c3:#2ec4a0; --c4:#8a63f5;
   --r:22px; --r2:14px; --seg-on:#ffffff;
   --font:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
-}
-:root[data-theme=dark]{
-  color-scheme:dark;
-  --bg:#101318; --card:#1b1f26; --fill:#242a33; --fill2:#333b46;
-  --ink:#eef1f5; --ink2:#b0b8c3; --ink3:#7d8794; --line:#2a3039;
-  --brand:#5b8eff; --brand-d:#7ea6ff; --brand-soft:#1c2a45; --on-brand:#ffffff;
-  --good:#3ccf8e; --good-soft:#15302a; --warn:#ffa94d; --warn-soft:#33261a; --bad:#ff6b6f; --bad-soft:#3a1d20;
-  --c1:#5b8eff; --c2:#ffc24d; --c3:#3fd6b2; --c4:#a68bff; --seg-on:#3d4653;
-}
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme=light]){
-    color-scheme:dark;
-    --bg:#101318; --card:#1b1f26; --fill:#242a33; --fill2:#333b46;
-    --ink:#eef1f5; --ink2:#b0b8c3; --ink3:#7d8794; --line:#2a3039;
-    --brand:#5b8eff; --brand-d:#7ea6ff; --brand-soft:#1c2a45; --on-brand:#ffffff;
-    --good:#3ccf8e; --good-soft:#15302a; --warn:#ffa94d; --warn-soft:#33261a; --bad:#ff6b6f; --bad-soft:#3a1d20;
-    --c1:#5b8eff; --c2:#ffc24d; --c3:#3fd6b2; --c4:#a68bff; --seg-on:#3d4653;
-  }
 }
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%;scroll-padding-top:72px}
@@ -348,3 +330,147 @@ footer .flinks a:hover{text-decoration:underline}
 footer .flinks{gap:8px}
 footer .flinks a{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:999px;background:var(--fill)}
 footer .flinks a:hover{text-decoration:none;color:var(--ink)}
+
+/* ===== v0.12 "고지서" 테마: 남색 + 노란 형광펜, 큰 글씨, 칸 나눔 ===== */
+:root{
+  --bg:#f4f7fb; --card:#ffffff; --fill:#eef3f9; --fill2:#dfe7f1;
+  --ink:#0f1b2d; --ink2:#34445a; --ink3:#56657a; --line:#c9d4e2; --line2:#16325c;
+  --brand:#16325c; --brand-d:#0f2547; --brand-soft:#e8f0fa; --on-brand:#ffffff; --link:#1b4f9c;
+  --hl:#ffe27a; --hl-soft:#fff4c7;
+  --c1:#16325c; --c2:#f2b705; --c3:#4f86c6; --c4:#9aa9bd;
+  --r:12px; --r2:8px; --seg-on:#16325c;
+  --font:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+}
+body{font-size:17px;line-height:1.65;letter-spacing:0}
+a{color:var(--link)}
+:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+h1,.hero h1,.prose h2,.sec-title h2,.res-big,.figs .fv{letter-spacing:-.5px}
+h1{font-weight:700;color:var(--brand)}
+.lead{font-size:18px}
+
+/* 머리: 남색 띠 */
+.top{background:var(--brand);border-bottom:0;backdrop-filter:none;-webkit-backdrop-filter:none}
+.logo{color:#fff;font-weight:700;letter-spacing:-.3px}
+.logo::before{border-radius:50%;background:#ffe27a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2316325c' stroke-width='2.6' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z'/%3E%3Cpath d='M10 20v-5h4v5'/%3E%3C/svg%3E") center/17px no-repeat;box-shadow:0 0 0 2px #fff}
+.top nav a,.top .gnav a{color:#dbe5f3;font-size:16px}
+.top nav a:hover,.top nav a.on{background:rgba(255,255,255,.14);color:#fff}
+.top .search{background:#fff;border-radius:8px}
+.top .search:focus-within{box-shadow:0 0 0 3px #ffe27a}
+.top .search input{font-size:16px}
+.ibtn{color:#fff}.ibtn:hover{background:rgba(255,255,255,.14)}
+
+/* 금리 띠: 칸 나눔 */
+.rbar{border-bottom:2px solid var(--brand)}
+.rbar .wrap{height:44px}
+.rbar-in{gap:0}
+.rbar a{font-size:14px;color:var(--ink2);padding:0 16px;border-right:1px solid var(--line);min-height:44px}
+.rbar a:first-child{padding-left:0}
+.rbar a b{color:var(--brand);font-size:15px}
+.rbar .rbar-all{font-size:13.5px;color:var(--link)}
+
+/* 칩 메뉴 */
+.cmenu a{border-radius:8px;height:42px;font-size:15.5px;color:var(--ink);box-shadow:0 0 0 1.5px var(--line) inset}
+.cmenu a[aria-current]{background:var(--brand);color:#fff}
+.cmenu .chip-all{background:var(--hl-soft);color:var(--ink);box-shadow:0 0 0 1.5px #e6c65a inset}
+
+/* 카드: 그림자 대신 선 */
+.card,.tile,.lawcard,.news,.figs a{border:1.5px solid var(--line)}
+.calc .card{border:2px solid var(--brand)}
+.step>label,.step>.label{font-size:17.5px}
+.step .help{font-size:14px;color:var(--ink2)}
+
+/* 입력칸: 흰 칸 + 남색 테두리 */
+.money,.numf{background:#fff;border:2px solid #8fa3bd;border-radius:var(--r2)}
+.money:focus-within,.numf:focus-within{border-color:var(--brand);box-shadow:0 0 0 3px #ffe27a}
+.money input{font-size:26px}
+.money .u,.numf .u{color:var(--ink2);font-size:18px}
+.kor{font-size:16px;color:var(--brand)}
+.chips button{background:#fff;border:1.5px solid var(--line);border-radius:8px;font-size:15px;color:var(--ink);min-height:40px}
+.chips button:hover{border-color:var(--brand);background:var(--brand-soft)}
+
+/* 선택 버튼: 고지서 칸 */
+.seg{background:transparent;padding:0;gap:6px}
+.seg button{background:#fff;border:1.5px solid #8fa3bd;border-radius:8px;color:var(--ink);font-size:16px;min-height:50px}
+.seg button:hover{border-color:var(--brand);color:var(--ink)}
+.seg button small{font-size:13px;color:var(--ink2)}
+.seg button.on{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:none}
+.seg button.on small{color:#dbe5f3}
+.tog{background:#fff;border:1.5px solid var(--line);border-radius:var(--r2);font-size:16.5px}
+.tog input{border-radius:4px;background:#fff;box-shadow:0 0 0 2px #8fa3bd inset}
+.tog input:checked{background:var(--brand);box-shadow:none}
+.tog small{font-size:14px;color:var(--ink2)}
+.tog:has(input:checked){background:var(--brand-soft);border-color:var(--brand)}
+details.more summary{font-size:16.5px;color:var(--brand)}
+
+/* 결과: 합계 = 노란 형광펜 */
+.res-head{font-size:16.5px;color:var(--ink2)}
+.res-big{font-weight:700;color:var(--ink);display:inline-block;background:linear-gradient(transparent 58%,var(--hl) 58%);padding:0 4px;margin-left:-4px}
+.result.is-empty .res-big{background:none}
+.res-kor{font-size:16px;color:var(--ink2)}
+.res-say{background:var(--brand-soft);border-left:4px solid var(--brand);border-radius:4px;font-size:16.5px;color:var(--ink)}
+.res-say b{color:var(--brand)}
+.stack{border-radius:3px;height:16px}
+.lines{border:1.5px solid var(--brand);border-radius:6px;overflow:hidden}
+.lines .ln{padding:12px 14px;font-size:17px;border-bottom:1px solid var(--line)}
+.lines .ln:last-child{border-bottom:0}
+.lines .ln .k{color:var(--ink)}
+.lines .ln .sub{font-size:14px;color:var(--ink2)}
+.lines .ln.tot{background:var(--hl-soft);border-top:2px solid var(--brand);margin-top:0;padding:14px;font-size:19px}
+.lines .ln.tot .v{color:var(--ink);font-weight:700}
+.basis{background:#fff;border:1.5px dashed #8fa3bd;font-size:15px;color:var(--ink2)}
+.basis .f{font-size:15px}
+.btn-share{background:var(--brand);color:#fff;border-radius:8px;font-size:16.5px;min-height:52px}
+.btn-share:hover{background:var(--brand-d)}
+@media (max-width:880px){.mini{background:var(--brand);border-radius:10px;box-shadow:0 8px 24px rgba(22,50,92,.35);font-size:18px}.mini span{font-size:15px;opacity:.9}}
+
+/* 표 */
+table{font-size:15.5px}
+th{background:var(--brand-soft);color:var(--brand);font-size:14.5px;font-weight:700}
+th:first-child,th:last-child{border-radius:0}
+th,td{border-bottom:1px solid var(--line)}
+tr.hl td{background:var(--hl-soft)}
+
+/* 본문 */
+.prose p,.prose li{font-size:17px;color:var(--ink2)}
+.prose h2{font-weight:700;color:var(--brand)}
+.tip{background:var(--hl-soft);border-left:4px solid #e6c65a;border-radius:4px;font-size:16.5px;color:var(--ink)}
+.src{font-size:14.5px;color:var(--ink2)}
+.side a.rel{font-size:16.5px}
+
+/* 홈 */
+.hero h1{color:var(--ink);font-weight:700}
+.hero h1 em{color:var(--brand);background:linear-gradient(transparent 62%,var(--hl) 62%)}
+.hero h1 .h1-kw{font-size:16px;color:var(--link)}
+.hero .lead{font-size:18.5px}
+.search{border:2px solid var(--brand);border-radius:10px;box-shadow:none}
+.search input{font-size:18px}
+.figs a{border-radius:10px}
+.figs .fk{font-size:14.5px}
+.figs .fv{color:var(--brand);font-weight:700}
+.figs small{font-size:13.5px;color:var(--ink2)}
+.sec-title h2{font-weight:700}
+.sec-title p{font-size:15.5px;color:var(--ink2)}
+.tile{border-radius:10px}
+.tile:hover,.lawcard:hover{transform:none;box-shadow:none;border-color:var(--brand)}
+.tile .ic{border-radius:8px;background:var(--brand-soft);color:var(--brand)}
+.tile b{font-weight:700;font-size:19px}
+.tile p{font-size:15.5px;color:var(--ink2)}
+.tile .ex{font-size:15.5px;color:var(--ink);font-weight:700}
+.tile .ex{background:linear-gradient(transparent 60%,var(--hl-soft) 60%);align-self:flex-start;padding-top:0;margin-top:auto}
+.tile .ex::before{content:"";display:block;height:14px}
+.news a{font-size:16.5px}.news a:hover{color:var(--link)}
+.news time{font-size:15px;color:var(--ink2)}
+.tldr{background:var(--brand);border-radius:10px}
+.tldr li{font-size:17.5px}
+.lawcard b{font-weight:700}
+.lawcard p{font-size:15.5px}
+.lawcard small,.updated,.crumb,.crumb a{font-size:14.5px;color:var(--ink2)}
+footer{border-top:3px solid var(--brand);font-size:15px;color:var(--ink2)}
+footer .flinks a{background:#fff;border:1.5px solid var(--line);border-radius:8px;color:var(--ink)}
+.kbd{color:var(--ink2)}
+.badge{border-radius:4px;font-size:13px}
+@media (max-width:600px){
+  .tile b{font-size:17px}.tile p{font-size:14px}.tile .ex{font-size:14px}
+  .money input{font-size:24px}
+  .card{border-radius:10px}
+}

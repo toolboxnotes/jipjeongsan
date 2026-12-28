@@ -61,10 +61,11 @@ export function page({ path, title, desc, h1, lead = '', crumbs = [], body, page
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
 ${SITE.gaId ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${SITE.gaId.replace(/[^\w-]/g, '')}"></script>\n<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${SITE.gaId.replace(/[^\w-]/g, '')}');</script>\n` : ''}${SITE.naverVerify ? `<meta name="naver-site-verification" content="${SITE.naverVerify.replace(/[^\w-]/g, '')}">\n` : ''}${SITE.bingVerify ? `<meta name="msvalidate.01" content="${SITE.bingVerify.replace(/[^\w-]/g, '')}">\n` : ''}
-<meta name="theme-color" content="#f3f5f7">
+<meta name="theme-color" content="#16325c">
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="/assets/app.css">
 ${ld}
 </head>
