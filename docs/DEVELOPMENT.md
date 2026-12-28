@@ -248,7 +248,7 @@ npm run serve     # http://localhost:8080
 2. Cloudflare Pages: 새 프로젝트 → 이 저장소(`toolboxnotes/jipjeongsan`, 2026-12-28 이전 이름 `jipsem`) 연결, 프로덕션 브랜치 `main`, 빌드 명령 `npm run build`, 출력 폴더 `dist`, Node 18 이상 (환경 변수 `NODE_VERSION=20`)
 3. 사용자 지정 도메인 `jipjeongsan.toolboxnotes.com` 추가 → Cloudflare DNS에서 생긴 CNAME(`jipsem` → `<프로젝트>.pages.dev`)을 **DNS 전용**. 확인(2026-12-15): HTTPS·HTTP/3, `colo=ICN`, 첫 바이트 약 0.1초, sitemap 31개 페이지 모두 200(회색 구름)으로 변경 (§9.1)
 4. `https://jipjeongsan.toolboxnotes.com/cdn-cgi/trace`에서 `colo=ICN` 확인, HTTPS 인증서 발급 확인
-5. Google Search Console / 네이버 서치어드바이저에 `https://jipjeongsan.toolboxnotes.com/sitemap.xml` 제출 (하위 도메인은 속성을 따로 추가). 네이버: HTML 태그 방식 소유확인 완료(2026-12-22, 값은 `src/site.mjs` `naverVerify`)
+5. Google Search Console / 네이버 서치어드바이저에 `https://jipjeongsan.toolboxnotes.com/sitemap.xml` 제출 (하위 도메인은 속성을 따로 추가). 네이버: HTML 태그 방식. 옛 주소는 2026-12-22 완료, 새 주소는 2026-12-28 새 메타 값으로 교체(`src/site.mjs` `naverVerify`)
 6. 통계: Google Analytics 4 — 블로그와 같은 측정 ID `G-SGKRRGT6TX`(`src/site.mjs` `gaId`, 환경 변수 `GA_MEASUREMENT_ID`로 바꿀 수 있음)를 모든 페이지 `<head>`에 넣음(2026-12-22). GA 보고서에서 "호스트 이름 = jipjeongsan.toolboxnotes.com"으로 나눠 봄. Cloudflare Web Analytics(`CF_BEACON_TOKEN`) 자리는 남겨 두었지만 쓰지 않음
 7. 애드센스: toolboxnotes.com 계정의 사이트 목록에 하위 도메인 추가. 광고 자리는 결과 카드 아래, 설명 영역 사이 (현재 광고 코드 없음)
 
