@@ -75,3 +75,14 @@ build.mjs            dist/ 생성
 | 2026년 세제개편안 (종부세 공제액·비율) | `lib.js` `comprehensiveTax`, `guides.mjs` | 국회 통과 시 |
 | 2026년 세제개편안 (양도세 장기보유특별공제) | `guides.mjs` `capital-gains-tax`, `holding-tax` | 국회 통과 시 |
 | 2026년 지방세제 개편안 (생애최초 감면 확대) | `lib.js` `acquisitionTax` | 국회 통과 시 |
+
+## 계산 결과에 대해
+
+집정산의 계산 결과는 공개된 법령·고시와 위 기준일을 바탕으로 한 **참고용 추정치**입니다. 실제 세액·대출 한도는 개인 상황, 금융기관 심사, 법령 개정에 따라 달라질 수 있으니 신고·계약 전에는 관할 세무서, 세무사, 금융기관에 확인하세요. 계산이 틀렸거나 규정이 바뀐 것을 발견하면 GitHub 이슈나 toolbox@toolboxnotes.com 으로 알려 주세요.
+
+## 라이선스
+
+[MIT License](LICENSE) © 2026 Toolbox Notes — 코드와 계산 엔진을 자유롭게 쓰고 고치고 배포할 수 있습니다. 다시 배포할 때는 저작권 표시와 라이선스 문구를 함께 넣어 주세요.
+
+- 웹사이트: https://jipjeongsan.toolboxnotes.com/
+- 블로그: https://toolboxnotes.com/
