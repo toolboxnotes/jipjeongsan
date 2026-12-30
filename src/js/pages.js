@@ -13,8 +13,8 @@
   function acqInput() {
     const houses = +U.seg('houses');
     const adjusted = $('adj') ? U.seg('adj') === '1' : ['seoul', 'gg'].includes(U.seg('loc'));
-    U.enable('first', houses === 1, '취득 후 1주택일 때 선택할 수 있습니다'); U.enable('temp2', houses === 2 && adjusted, '조정대상지역 2주택일 때 선택할 수 있습니다'); U.enable('pop', houses === 1 && U.chk('first'), '생애최초 주택 구입을 선택하면 고를 수 있습니다');
-    return { price: U.money('price'), houses, adjusted, over85: U.chk('over85'), temp2: U.chk('temp2'), cheap: U.chk('cheap'), firstHome: U.chk('first'), popDecline: U.chk('pop') };
+    U.enable('first', houses === 1, '취득 후 1주택일 때 선택할 수 있습니다'); U.enable('temp2', houses === 2 && adjusted, '조정대상지역 2주택일 때 선택할 수 있습니다'); U.enable('young', houses === 1 && U.chk('first'), '생애최초 주택 구입을 선택하면 고를 수 있습니다'); U.enable('pop', houses === 1 && U.chk('first'), '생애최초 주택 구입을 선택하면 고를 수 있습니다');
+    return { price: U.money('price'), houses, adjusted, over85: U.chk('over85'), temp2: U.chk('temp2'), cheap: U.chk('cheap'), firstHome: U.chk('first'), popDecline: U.chk('pop'), young: U.chk('young') };
   }
   function acqBasis(o, a) {
     const mid = !a.heavy && o.price > 6e8 && o.price <= 9e8;
@@ -22,7 +22,7 @@
     if (a.heavy) out.push({ law: '지방세법', art: '제13조의2', t: `다주택 중과 ${a.heavy}%`, f: `${U.kor(o.price)} × ${a.heavy}% = ${U.won(a.acq)}` });
     else if (mid) out.push({ law: '지방세법', art: '제11조', t: '6억~9억 원 구간 세율', f: `${eok(o.price)} × 2 ÷ 3 − 3 = ${U.pct(a.rate, 4)} → ${U.kor(o.price)} × ${U.pct(a.rate, 4)} = ${U.won(a.acq)}` });
     else out.push({ law: '지방세법', art: '제11조', t: '취득세', f: `${U.kor(o.price)} × ${U.pct(a.rate, 4)} = ${U.won(a.acq)}` });
-    if (a.relief) out.push({ law: '지방세특례제한법', art: '제36조의3', t: `생애최초 감면 ${U.won(a.relief)} (최대 ${a.reliefCap / 1e4}만 원${a.reliefCap > 2e6 ? ' · 인구감소지역' : ''})` });
+    if (a.relief) out.push({ law: '지방세특례제한법', art: '제36조의3', t: `생애최초 감면 ${U.won(a.relief)} (최대 ${a.reliefCap / 1e4}만 원${a.reliefCap > 2e6 ? (o.popDecline ? ' · 인구감소지역' : ' · 만 40세 미만') : ''})` });
     out.push({ law: '지방세법', art: '제151조', t: '지방교육세' + (a.relief ? ' (취득세 감면 비율만큼 함께 줄여 계산)' : ''), f: a.relief ? `${U.kor(o.price)} × ${U.pct(a.edu, 4)} = ${U.won(Math.floor(o.price * a.edu / 100))} → × 감면 후 취득세 비율 ${U.pct(a.acqNet / a.acq * 100, 1)} = ${U.won(a.eduTax)}` : `${U.kor(o.price)} × ${U.pct(a.edu, 4)} = ${U.won(a.eduTax)}` });
     return out;
   }
@@ -70,7 +70,7 @@
         U.stack($('rst'), [{ v: a.acqNet, c: C.c1 }, { v: a.eduTax, c: C.c2 }, { v: a.agriTax, c: C.c3 }]);
         U.lines($('rl'), [
           { k: '취득세', sub: U.pct(a.rate, 4), v: U.won(a.acq), c: C.c1 },
-          a.relief ? { k: '생애최초 감면', sub: '최대 200만 원', v: '−' + U.won(a.relief) } : null,
+          a.relief ? { k: '생애최초 감면', sub: `최대 ${a.reliefCap / 1e4}만 원`, v: '−' + U.won(a.relief) } : null,
           { k: '지방교육세', sub: U.pct(a.edu, 4), v: U.won(a.eduTax), c: C.c2 },
           { k: '농어촌특별세', sub: a.agri ? U.pct(a.agri) : '85㎡ 이하 비과세', v: U.won(a.agriTax), c: C.c3 },
           { k: '합계', v: U.won(a.total), tot: true }

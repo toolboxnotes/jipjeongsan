@@ -23,8 +23,8 @@
       edu = rate / 10; agri = o.over85 ? 0.2 : 0; label = '일반세율';
     }
     const acq = floor(p * rate / 100);
-    // 생애최초 감면 한도: 200만 원, 인구감소지역 300만 원 (2026.1.1~, 특례 기한 2028.12.31)
-    const reliefCap = (o.popDecline ? 300 : 200) * MAN;
+    // 생애최초 감면 한도: 200만 원, 인구감소지역(2026.1.1~)·만 40세 미만(2027.1.1 취득분~, 지특법 2026.12.29 국회 통과) 300만 원, 특례 기한 2028.12.31
+    const reliefCap = (o.popDecline || o.young ? 300 : 200) * MAN;
     const relief = (o.firstHome && n === 1 && !heavy && p <= 12 * EOK) ? min(acq, reliefCap) : 0;
     const acqNet = acq - relief;
     const eduTax = floor(p * edu / 100 * (acq ? acqNet / acq : 1));

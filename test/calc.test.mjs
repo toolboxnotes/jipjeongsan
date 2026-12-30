@@ -42,6 +42,7 @@ t('종부세 3주택 30억 과표 12.6억 → 1,080만', () => assert.equal(J.co
 // 2026-12 개정 반영
 t('생애최초 인구감소지역 한도 300만', () => assert.equal(J.acquisitionTax({ price: 4e8, houses: 1, firstHome: true, popDecline: true }).relief, 3000000));
 t('생애최초 일반 한도 200만 유지', () => assert.equal(J.acquisitionTax({ price: 4e8, houses: 1, firstHome: true }).relief, 2000000));
+t('생애최초 만 40세 미만 한도 300만 (2027 취득분)', () => assert.equal(J.acquisitionTax({ price: 4e8, houses: 1, firstHome: true, young: true }).relief, 3000000));
 t('양도세 중과 가산 연도별 (2026 +20, 2027 +5, 2028 +10, 2029 +20)', () => { assert.equal(J.heavyAddFor('heavy2', 2026), 20); assert.equal(J.heavyAddFor('heavy2', 2027), 5); assert.equal(J.heavyAddFor('heavy3', 2027), 10); assert.equal(J.heavyAddFor('heavy3', 2028), 15); assert.equal(J.heavyAddFor('heavy2', 2029), 20); });
 t('양도세 2주택 2027 양도 세금이 2026보다 적음', () => { const o = { sell: 10e8, buy: 6e8, hold: 5, live: 0, mode: 'heavy2' }; assert.ok(J.capitalGainsTax({ ...o, year: 2027 }).total < J.capitalGainsTax({ ...o, year: 2026 }).total); });
 t('양도세 2주택 2027: 과표 3.975억 × (40+5)% − 2,594만', () => assert.equal(J.capitalGainsTax({ sell: 10e8, buy: 6e8, hold: 5, live: 0, mode: 'heavy2', year: 2027 }).tax, Math.floor(397500000 * 0.45 - 25940000)));

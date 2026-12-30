@@ -4,9 +4,9 @@ export const SITE = {
   tagline: '집 살 때·빌릴 때·팔 때, 얼마인지 바로 계산',
   homeTitle: '부동산 계산기 — 대출이자·DSR·양도세·취득세',
   url: 'https://jipjeongsan.toolboxnotes.com', // canonical·sitemap에 사용. 옛 주소 jipsem.toolboxnotes.com은 functions/_middleware.js가 301 이동 (2026-12-28 전환)
-  updated: '2026-12-15',
-  updatedKo: '2026년 12월 15일',
-  modified: '2026-12-22', // 페이지 내용을 마지막으로 고친 날 (sitemap lastmod·구조화 데이터 dateModified). 법령 기준일(updated)과 별개
+  updated: '2026-12-30',
+  updatedKo: '2026년 12월 30일',
+  modified: '2026-12-30', // 페이지 내용을 마지막으로 고친 날 (sitemap lastmod·구조화 데이터 dateModified). 법령 기준일(updated)과 별개
   // Cloudflare Web Analytics 토큰. DNS 전용(회색 구름)이라 자동 삽입이 안 되므로 직접 넣는다.
   // Cloudflare Pages 환경 변수 CF_BEACON_TOKEN 으로 넣거나 여기에 적는다. 비어 있으면 스크립트를 넣지 않는다.
   // Google Analytics 4 측정 ID. 블로그(toolboxnotes.com)와 같은 속성을 써서 한곳에서 본다. 보고서에서 호스트 이름으로 나눠 본다.
@@ -71,6 +71,6 @@ export const law = (name, art) => `https://www.law.go.kr/법령/${encodeURICompo
 
 // 홈 첫 화면의 숫자 기둥: [이름, 값, 설명, 링크]
 export const FIGS = [['한국은행 기준금리', '3.25%', '2026.11.26 인상 · 다음 결정 1.14', '/rent-conversion/'], ['전월세 전환율 상한', '5.25%', '기준금리 + 2%p', '/rent-conversion/'], ['수도권 스트레스 금리', '3.0%p', '지방 0.75%p · 2027.6월까지', '/loan-limit/'], ['규제지역 주담대 상한', '6억', '집값 15억 원 이하 기준', '/loan-limit/'], ['종부세 1주택 공제', '12억', '2027년분 실거주 14억', '/comprehensive-tax/']];
-export const CHANGES = [['2026.12.10', '지방 주담대 스트레스 DSR 2단계, 2027년 6월까지 유지'], ['2026.12.2', '종부세·양도세 개정안 국회 통과 — 2027년부터 적용'], ['2026.11.26', '기준금리 3.25%로 인상, 전월세 전환율 상한 5.25%'], ['2026.7.1', '동탄·기흥·구리 규제지역 추가 (경기 15곳)']];
+export const CHANGES = [['2026.12.29', '생애최초 취득세 감면 40세 미만 300만 원·오피스텔 포함 (2027년 취득분)'], ['2026.12.17', '서울 전역·경기 12곳 토지거래허가구역 2027년 6월까지 연장'], ['2026.12.10', '지방 주담대 스트레스 DSR 2단계, 2027년 6월까지 유지'], ['2026.12.2', '종부세·양도세 개정안 국회 통과 — 2027년부터 적용']];
 // 오른쪽 금리 패널에만 더 보여 주는 숫자 (정책대출 등)
-export const RATES_MORE = [['보금자리론 금리', '5.00~5.30%', '2026년 12월 · 우대 시 최저 4.00%', '/policy-loan/'], ['디딤돌 금리 (우대 전)', '2.85~4.15%', '소득·기간별 · 지방 −0.2%p', '/policy-loan/'], ['최우선변제 (서울)', '5,500만', '보증금 1.65억 원 이하', '/deposit-protection/']];
+export const RATES_MORE = [['보금자리론 금리', '5.00~5.30%', '2027년 1월 동결 · 우대 시 최저 4.00%', '/policy-loan/'], ['디딤돌 금리 (우대 전)', '2.85~4.15%', '소득·기간별 · 지방 −0.2%p', '/policy-loan/'], ['최우선변제 (서울)', '5,500만', '보증금 1.65억 원 이하', '/deposit-protection/']];
