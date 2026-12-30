@@ -1,6 +1,6 @@
 {
   "name": "jipjeongsan",
-  "version": "0.12.0",
+  "version": "0.12.1",
   "private": true,
   "type": "module",
   "description": "집정산 — 5초 안에 쓰는 한국 부동산 금융 계산기 (정적 사이트)",

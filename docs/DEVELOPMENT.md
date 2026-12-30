@@ -327,6 +327,7 @@ DNS 전용의 단점: 영역(zone) 단위 기능(페이지 규칙, 리디렉션 
 | v0.11.1 | 2026-12-17 | UI 점검(UI Design Review) 반영: 보조 글자색 대비 4.5 이상(`--ink3` #646e7a, `--good` #0b7a4c), 휴대폰 하단 합계 바 아래 여백·포커스 여백, 금액 0일 때 결과 대신 입력 안내(`U.run` → empty), 휴대폰 홈 타일 2열, 금리 띠·푸터 링크 터치 영역 36~38px, 4개 이하 세그먼트 한 줄, 비활성 토글에 이유 표시(`U.enable(id, on, why)`) |
 | v0.11.0 | 2026-12-16 | 종부세·양도세 연도 자동 선택(오늘 날짜 기준, `seg(..., { autoYear })`); 대출 한도 기간 개월·연 이자율 표기; 정책대출에 보금자리론 추가(`bogeumjari`); 스트레스 금리 비율 고정 기간별(`STRESS_TIER`); 테스트 67개 |
 | v0.12.0 | 2026-12-28 | 이름 변경 **집셈 → 집정산**: 같은 이름의 같은 종류 사이트(jipsem.com, 2026-06부터)·다른 서비스(jipsem.kr, 부동산셈)와 겹쳐서 변경. 주소 `jipjeongsan.toolboxnotes.com`, 옛 주소 `jipsem.toolboxnotes.com`은 `functions/_middleware.js`가 경로·쿼리를 유지한 채 301 이동(두 도메인 모두 같은 Pages 프로젝트에 연결). 소개 페이지에 이전 이름 안내, og.png 새 이름으로 다시 만듦. GitHub 저장소 이름도 `jipjeongsan`으로 변경(옛 주소는 GitHub가 자동 이동), Pages 프로젝트 이름(`jipsem`)은 바꿀 수 없어 그대로. **단계 배포**: 새 도메인 연결을 확인한 뒤 `SITE.url`을 새 주소로, 미들웨어 `ENABLED=true`로 전환(2026-12-28). 디자인 "고지서" 테마: 남색 `#16325c` + 노란 형광펜 합계(`--hl`), 흰 칸·선 위주, IBM Plex Sans KR, 본문 17px·입력 26px로 키움, 다크 모드 제거(어르신 가독성), 파비콘·og.png 새로 |
+| v0.12.1 | 2026-12-30 | `/favicon.ico` 추가(`src/assets/favicon.ico`, 16·32·48px, 아이콘 SVG와 같은 그림) + `<link rel="icon" href="/favicon.ico">`. 이전에는 이 주소가 404 안내 HTML을 돌려줘 네이버 서치어드바이저가 「소프트 404」로 분류(12-28 수집). Bing Webmaster에 새 사이트 등록·메타 태그 확인·sitemap 제출, Google Search Console에 새 주소 sitemap 제출(31페이지) — 2026-12-30 |
 | v0.10.1 | 2026-12-16 | 금액 입력을 만원 단위로, 대출이자 기간을 개월로, 상환 테이블·결과 용어를 참고 사이트에 맞춤(회차·상환원금·이자액·납부액·잔액); 금액 빠른 입력 버튼(+1억 등) 고장 수정 |
 | v0.10.0 | 2026-12-15 | UI 단순화 (A+C안): 왼쪽 메뉴·오른쪽 금리 패널 제거 → 금리는 헤더 아래 한 줄 띠, 메뉴는 가로 칩, 검색은 ⌘K/Ctrl K. 본문 1열(최대 1120px) |
 | v0.9.0 | 2026-12-15 | 앱 셸 UI: 헤더 맨 위 통합 검색(계산기+제도, 드롭다운), 모든 페이지에 왼쪽 계산기 메뉴(모바일 서랍), 오른쪽 금리·최근 제도 카드(중간 폭은 떠 있는 창, 모바일은 바텀 시트). `src/icons.mjs` 분리, FIGS/CHANGES를 `site.mjs`로 이동 |
@@ -441,7 +442,7 @@ DNS 전용의 단점: 영역(zone) 단위 기능(페이지 규칙, 리디렉션 
 
 - [x] `site.mjs` url = `https://jipjeongsan.toolboxnotes.com`
 - [x] Cloudflare Pages 프로젝트 `jipsem` 생성 (2026-12-15, `jipsem-9b8.pages.dev` — `jipsem.pages.dev`는 이미 사용 중이라 접미사 붙음), 빌드 `npm run build` / `dist` / `NODE_VERSION=20`, 사용자 지정 도메인 `jipjeongsan.toolboxnotes.com`, CNAME `jipsem` → `jipsem-9b8.pages.dev` **DNS 전용**
-- [ ] Search Console / 서치어드바이저 sitemap 제출
+- [x] Search Console / Bing sitemap 제출 (새 주소, 2026-12-30) · 서치어드바이저는 2026-12-28 새 사이트 등록(다른 세션)
 - [ ] 실제 기기 점검 (아이폰 Safari·안드로이드 Chrome, 카카오톡 공유 링크)
 - [ ] (선택) KIPRIS 상표 확인
 

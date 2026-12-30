@@ -21,6 +21,8 @@ const add = (p, html) => { write(p === '/' ? 'index.html' : p.replace(/^\//, '')
 fs.mkdirSync(path.join(OUT, 'assets'), { recursive: true });
 for (const f of ['css/app.css', 'js/lib.js', 'js/ui.js', 'js/pages.js']) fs.copyFileSync(path.join(ROOT, 'src', f), path.join(OUT, 'assets', path.basename(f)));
 if (fs.existsSync(path.join(ROOT, 'src/assets/og.png'))) fs.copyFileSync(path.join(ROOT, 'src/assets/og.png'), path.join(OUT, 'assets/og.png'));
+// /favicon.ico: 브라우저·검색엔진 크롤러가 주소를 정해 놓고 요청함. 없으면 404 HTML이 가서 네이버가 「소프트 404」로 분류 (2026-12-30)
+fs.copyFileSync(path.join(ROOT, 'src/assets/favicon.ico'), path.join(OUT, 'favicon.ico'));
 const PUB = { '@type': 'Organization', name: SITE.operator.name, url: SITE.operator.url, email: SITE.operator.email };
 write('assets/icon.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#16325c"/><circle cx="32" cy="32" r="22" fill="#ffe27a"/><text x="32" y="43" font-size="30" font-weight="800" text-anchor="middle" fill="#16325c" font-family="sans-serif">정</text></svg>`);
 
