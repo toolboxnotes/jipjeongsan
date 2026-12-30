@@ -31,7 +31,7 @@ function chips(cur) {
   return '';
 }
 
-export function page({ path, title, desc, h1, lead = '', crumbs = [], body, pageId = '', nav = 'calc', jsonld = null, home = false }) {
+export function page({ path, title, desc, h1, lead = '', crumbs = [], body, pageId = '', nav = 'calc', jsonld = null, home = false, noindex = false }) {
   const navCur = CALCS[pageId] ? pageId : path === '/law/' ? 'law' : path.startsWith('/law/') ? 'law:' + path.split('/')[2] : '';
   const url = SITE.url.replace(/\/$/, '') + path;
   const fullTitle = home ? `${SITE.homeTitle} | ${SITE.name}` : `${title} | ${SITE.name}`;
@@ -48,7 +48,7 @@ export function page({ path, title, desc, h1, lead = '', crumbs = [], body, page
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${fullTitle}</title>
 <meta name="description" content="${desc}">
-<link rel="canonical" href="${url}">
+${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${url}">`}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${SITE.name}">
 <meta property="og:title" content="${fullTitle}">
@@ -64,6 +64,9 @@ ${SITE.gaId ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${
 <meta name="theme-color" content="#16325c">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">

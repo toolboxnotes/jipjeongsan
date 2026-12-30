@@ -23,6 +23,13 @@ for (const f of ['css/app.css', 'js/lib.js', 'js/ui.js', 'js/pages.js']) fs.copy
 if (fs.existsSync(path.join(ROOT, 'src/assets/og.png'))) fs.copyFileSync(path.join(ROOT, 'src/assets/og.png'), path.join(OUT, 'assets/og.png'));
 // /favicon.ico: 브라우저·검색엔진 크롤러가 주소를 정해 놓고 요청함. 없으면 404 HTML이 가서 네이버가 「소프트 404」로 분류 (2026-12-30)
 fs.copyFileSync(path.join(ROOT, 'src/assets/favicon.ico'), path.join(OUT, 'favicon.ico'));
+// 아이콘(PNG): Google 검색 결과 파비콘(48의 배수), iOS 홈 화면(/apple-touch-icon.png를 주소로 직접 요청), 안드로이드·manifest (2026-12-30)
+for (const f of ['icon-192.png', 'icon-512.png', 'icon-maskable-512.png']) fs.copyFileSync(path.join(ROOT, 'src/assets', f), path.join(OUT, 'assets', f));
+for (const f of ['apple-touch-icon.png', 'apple-touch-icon-precomposed.png']) fs.copyFileSync(path.join(ROOT, 'src/assets/apple-touch-icon.png'), path.join(OUT, f));
+write('site.webmanifest', JSON.stringify({ name: `${SITE.name} 부동산 계산기`, short_name: SITE.name, description: '취득세·양도세·대출이자·DSR 등 부동산 계산기', lang: 'ko', start_url: '/', scope: '/', display: 'browser', background_color: '#f4f7fb', theme_color: '#16325c',
+  icons: [{ src: '/assets/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: '/assets/icon-512.png', sizes: '512x512', type: 'image/png' }, { src: '/assets/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }] }, null, 2) + '\n');
+// Cloudflare Pages 응답 헤더: 파일 이름에 해시가 없어서 CSS·JS는 짧게(1시간), 아이콘·이미지는 길게(7일) 캐시
+write('_headers', `/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n/assets/*.css\n  Cache-Control: public, max-age=3600\n/assets/*.js\n  Cache-Control: public, max-age=3600\n/assets/*.png\n  Cache-Control: public, max-age=604800\n/assets/*.svg\n  Cache-Control: public, max-age=604800\n/favicon.ico\n  Cache-Control: public, max-age=604800\n/apple-touch-icon*.png\n  Cache-Control: public, max-age=604800\n/llms.txt\n  Content-Type: text/plain; charset=utf-8\n/site.webmanifest\n  Content-Type: application/manifest+json\n  Cache-Control: public, max-age=86400\n`);
 const PUB = { '@type': 'Organization', name: SITE.operator.name, url: SITE.operator.url, email: SITE.operator.email };
 write('assets/icon.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#16325c"/><circle cx="32" cy="32" r="22" fill="#ffe27a"/><text x="32" y="43" font-size="30" font-weight="800" text-anchor="middle" fill="#16325c" font-family="sans-serif">정</text></svg>`);
 
@@ -86,9 +93,11 @@ ${SITE.url.includes('jipjeongsan') ? '<p>집정산은 2026년 12월까지 "집�
 <h2>법령 출처</h2><p>법령 조문은 국가법령정보센터(law.go.kr), 제도 변경은 정부 발표와 이를 정리한 보도를 근거로 했습니다. 각 페이지 아래 "근거"에서 확인할 수 있습니다.</p></div>` }));
 
 /* 404, sitemap, robots */
-write('404.html', page({ path: '/404', title: '페이지를 찾을 수 없습니다', h1: '페이지를 찾을 수 없습니다', desc: '요청한 페이지가 없습니다.', body: '<p><a href="/">홈으로 가서 계산기 찾기 →</a></p>' }));
+write('404.html', page({ noindex: true, path: '/404', title: '페이지를 찾을 수 없습니다', h1: '페이지를 찾을 수 없습니다', desc: '요청한 페이지가 없습니다.', body: '<p><a href="/">홈으로 가서 계산기 찾기 →</a></p>' }));
 const base = SITE.url.replace(/\/$/, '');
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${base}${encodeURI(u)}</loc><lastmod>${SITE.modified || SITE.updated}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 write(`${SITE.indexNowKey}.txt`, SITE.indexNowKey);
+// llms.txt: AI 검색·챗봇이 사이트 구성을 한 번에 읽도록 계산기·안내 목록을 평문으로
+write('llms.txt', `# ${SITE.name} — 무료 한국 부동산 계산기\n\n> 취득세·양도세·증여세·상속세·재산세·종부세, 중개보수(복비), 주택담보대출 한도(LTV·DSR)와 대출이자, 전월세 전환, 정책대출을 법령 기준으로 계산합니다. 입력값은 브라우저 안에서만 계산되며, 결과마다 근거 조문과 계산식을 함께 보여 줍니다. 법령 기준일 ${SITE.updated}.\n\n## 계산기\n${Object.entries(CALCS).map(([s, c]) => `- [${c.title}](${base}/${s}/): ${c.short}`).join('\n')}\n\n## 법률·제도 안내\n${Object.entries(GUIDES).map(([k, g]) => `- [${g.title}](${base}/law/${k}/)`).join('\n')}\n\n## 기타\n- [소개·계산 기준·면책](${base}/about/)\n- 운영: ${SITE.operator.name} (${SITE.operator.url})\n`);
 write('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${base}/sitemap.xml\n`);
 console.log(`built ${urls.length} pages → dist/`);
